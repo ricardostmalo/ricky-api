@@ -4720,11 +4720,22 @@ export type WorkflowVersionDetail = {
     } | WorkflowDraftDocument;
 };
 
+export type WorkflowPublicationWarning = {
+    code: 'scheduled_step_never_runs';
+    step_id: string;
+    path: string;
+    message: string;
+};
+
 export type WorkflowPublication = {
     definition: WorkflowDraftDocument;
     head_id: string;
     number: number;
     status: 'active' | 'paused';
+    /**
+     * What publication reports without refusing: a step of a workflow started only by schedules that no scheduled time reaches.
+     */
+    warnings: Array<WorkflowPublicationWarning>;
 };
 
 export type WorkflowPublicationStatus = {

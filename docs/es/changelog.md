@@ -6,6 +6,10 @@ URL: https://getricky.ai/docs/api/changelog
 
 Esta página registra los cambios de la API. Un cambio incompatible solo llega en una versión nueva de la ruta y se anuncia aquí.
 
+## 28 de noviembre de 2026
+
+**`on_failure` en `send_message`.** Un paso `send_message` acepta y devuelve `on_failure`, la salida «Si falla». Con `on_failure` (el id de un paso, o `null`), el paso revisa que el contacto haya escrito dentro de la ventana de respuesta del canal (24 horas en WhatsApp) antes de enviar, espera a que el canal acepte el mensaje y sigue por `next`. Si la ventana está cerrada, el canal lo rechaza o no confirma en una hora, sigue por `on_failure`; con `null`, la ejecución termina fallida con el motivo `outside_service_window`, `delivery_failed` o `delivery_timeout`. Sin el campo, el paso envía y sigue de inmediato, como antes. En el historial, una visita puede traer `resume: "failed"` y los estados `outside_service_window` y `sent`. Es un cambio compatible: el campo es opcional.
+
 ## 27 de noviembre de 2026
 
 Al crear o reemplazar un workflow de conversación completo por REST, el asistente o MCP, se comprueban las mismas reglas del grafo que al guardar un borrador. Cada paso necesita un id único no vacío y un tipo admitido. Conecta todos los pasos desde la entrada por salidas que el paso pueda tomar. Todos los destinos deben existir, cada condición debe tener un tipo y cada comparación debe indicar su campo. La primera infracción devuelve `invalid_input` con su ruta. Un reemplazo rechazado conserva la definición vigente. Un paso `branch`, obsoleto, se comprueba como la `decision` en la que se convierte.

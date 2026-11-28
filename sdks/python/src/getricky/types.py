@@ -5246,6 +5246,13 @@ class WorkflowVersionDetailDefinition(TypedDict):
     close_after_send: NotRequired[bool]
 
 
+class WorkflowPublicationWarning(TypedDict):
+    code: Literal["scheduled_step_never_runs"]
+    step_id: str
+    path: str
+    message: str
+
+
 class WorkflowPublicationStatus(TypedDict, closed=True):
     head_id: str
     status: Literal["active", "paused"]
@@ -9120,6 +9127,10 @@ class WorkflowPublication(TypedDict):
     head_id: str
     number: int
     status: Literal["active", "paused"]
+    warnings: List[WorkflowPublicationWarning]
+    """
+    What publication reports without refusing: a step of a workflow started only by schedules that no scheduled time reaches.
+    """
 
 
 WorkflowMutation: TypeAlias = Union[Workflow, WorkflowMutationWorkflowMutation]

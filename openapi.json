@@ -6206,7 +6206,7 @@
           "Workflows"
         ],
         "summary": "Publish a workflow revision",
-        "description": "Publishes the reviewed revision. The first publication stays paused unless activation is requested. A changed legacy candidate must be explicitly confirmed. Publishing fills only equivalent empty conditions, routes and collections and returns the published definition.\n\nScope: `workflows:write`.",
+        "description": "Publishes the reviewed revision. The first publication stays paused unless activation is requested. A changed legacy candidate must be explicitly confirmed. Publishing fills only equivalent empty conditions, routes and collections and returns the published definition, with `warnings` for steps of a schedule-only workflow that no scheduled time reaches; a warning never blocks publication.\n\nScope: `workflows:write`.",
         "parameters": [
           {
             "name": "workflow_id",
@@ -34366,6 +34366,30 @@
           "definition"
         ]
       },
+      "WorkflowPublicationWarning": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "scheduled_step_never_runs"
+          },
+          "step_id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "step_id",
+          "path",
+          "message"
+        ]
+      },
       "WorkflowPublication": {
         "type": "object",
         "properties": {
@@ -34387,13 +34411,21 @@
               "active",
               "paused"
             ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowPublicationWarning"
+            },
+            "description": "What publication reports without refusing: a step of a workflow started only by schedules that no scheduled time reaches."
           }
         },
         "required": [
           "definition",
           "head_id",
           "number",
-          "status"
+          "status",
+          "warnings"
         ]
       },
       "WorkflowPublicationStatus": {

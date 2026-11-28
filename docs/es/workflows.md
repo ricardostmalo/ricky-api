@@ -155,7 +155,7 @@ La respuesta es `201` con el workflow en `status: "draft"`. Un borrador no ejecu
 Ricky revisa la definición antes de guardarla:
 
 * Los IDs de los pasos son únicos y `entry` existe.
-* Cada `next`, el `next` de cada rama y de cada opción, `on_timeout` y `on_invalid` apuntan a un paso que existe, o son `null`.
+* Cada `next`, el `next` de cada rama y de cada opción, `on_timeout`, `on_invalid` y `on_failure` apuntan a un paso que existe, o son `null`.
 * El flujo no tiene un ciclo sin pregunta ni espera.
 * Cada comparación usa un dato que su disparador ofrece en ese lugar ([Condiciones](#condiciones)).
 * Los canales, miembros y agentes pertenecen a la organización.
@@ -167,7 +167,7 @@ Si algo falla, la respuesta es `400 invalid_input` con `param: "definition"` y e
 
 | `kind`               | Hace                                                                                                                                      | Campos                                                                         |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `send_message`       | Envía un texto.                                                                                                                           | `text`                                                                         |
+| `send_message`       | Envía un texto. Con `on_failure`, revisa la ventana de respuesta y espera a que el canal lo acepte.                                       | `text`, `on_failure`                                                           |
 | `ask_question`       | Pregunta y espera la respuesta. Con `choices`, muestra botones u opciones.                                                                | `text`, `answer_key`, `choices`, `timeout_seconds`, `on_timeout`, `on_invalid` |
 | `decision`           | Revisa sus ramas en orden y sigue por la primera cuya condición se cumple. Si ninguna se cumple, sigue a `next`.                          | `branches`, `next` ([abajo](#decisión))                                        |
 | `wait`               | Espera antes del paso siguiente, hasta 7 días.                                                                                            | `seconds`                                                                      |
