@@ -4505,6 +4505,11 @@ export type WorkflowDraftDocument = {
         config: {
             [key: string]: never;
         };
+    } | {
+        kind: 'conversation_reopened';
+        config: {
+            [key: string]: never;
+        };
     }>;
     condition?: WorkflowV2DraftCondition | null;
     flow?: {
@@ -4636,6 +4641,28 @@ export type WorkflowDraftDocument = {
             text?: string;
             id: string;
             kind: 'add_internal_note';
+            next?: string | null;
+        } | {
+            method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+            url?: string;
+            headers?: Array<{
+                name: string;
+                value: string;
+            }>;
+            secret_headers?: Array<{
+                name: string;
+                secret_ref?: string;
+                value?: string;
+            }>;
+            body?: string | null;
+            timeout_seconds?: number;
+            save_response?: Array<{
+                path: string;
+                answer_key: string;
+            }>;
+            on_failure?: string | null;
+            id: string;
+            kind: 'send_http_request';
             next?: string | null;
         }>;
     };
@@ -4779,9 +4806,17 @@ export type WorkflowEffectSummary = {
      */
     status?: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent';
     assignee_id?: string;
-    resume?: 'answer' | 'choice' | 'timeout' | 'invalid' | 'accepted' | 'elapsed' | 'failed';
+    resume?: 'answer' | 'choice' | 'timeout' | 'invalid' | 'accepted' | 'elapsed' | 'failed' | 'responded';
     deadline?: string;
     exit?: 'branch' | 'default';
+    /**
+     * The status an HTTP request step received. Headers and bodies are never shown.
+     */
+    http_status?: number;
+    /**
+     * How long that HTTP exchange took.
+     */
+    duration_ms?: number;
 };
 
 export type WorkflowRun = {
@@ -7636,6 +7671,11 @@ export type WorkflowDraftDocumentInput = {
         config: {
             [key: string]: never;
         };
+    } | {
+        kind: 'conversation_reopened';
+        config: {
+            [key: string]: never;
+        };
     }>;
     condition?: WorkflowV2DraftConditionInput | null;
     flow?: {
@@ -7767,6 +7807,28 @@ export type WorkflowDraftDocumentInput = {
             text?: string;
             id: string;
             kind: 'add_internal_note';
+            next?: string | null;
+        } | {
+            method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+            url?: string;
+            headers?: Array<{
+                name: string;
+                value: string;
+            }>;
+            secret_headers?: Array<{
+                name: string;
+                secret_ref?: string;
+                value?: string;
+            }>;
+            body?: string | null;
+            timeout_seconds?: number;
+            save_response?: Array<{
+                path: string;
+                answer_key: string;
+            }>;
+            on_failure?: string | null;
+            id: string;
+            kind: 'send_http_request';
             next?: string | null;
         }>;
     };
