@@ -29631,6 +29631,19 @@
                                   "minLength": 1,
                                   "maxLength": 1024,
                                   "description": "Text sent to the contact."
+                                },
+                                "on_failure": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed."
                                 }
                               },
                               "required": [
@@ -33287,6 +33300,12 @@
                             "text": {
                               "type": "string"
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -34520,7 +34539,9 @@
               "answered",
               "declined",
               "missed",
-              "failed"
+              "failed",
+              "outside_service_window",
+              "sent"
             ]
           },
           "assignee_id": {
@@ -34535,7 +34556,8 @@
               "timeout",
               "invalid",
               "accepted",
-              "elapsed"
+              "elapsed",
+              "failed"
             ]
           },
           "deadline": {
@@ -34844,7 +34866,9 @@
                                     "answered",
                                     "declined",
                                     "missed",
-                                    "failed"
+                                    "failed",
+                                    "outside_service_window",
+                                    "sent"
                                   ]
                                 },
                                 {
@@ -39007,6 +39031,19 @@
                               "minLength": 1,
                               "maxLength": 1024,
                               "description": "Text sent to the contact."
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed."
                             }
                           },
                           "required": [
@@ -40081,6 +40118,19 @@
                               "minLength": 1,
                               "maxLength": 1024,
                               "description": "Text sent to the contact."
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed."
                             }
                           },
                           "required": [
@@ -43917,6 +43967,12 @@
                           "properties": {
                             "text": {
                               "type": "string"
+                            },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             },
                             "id": {
                               "type": "string",

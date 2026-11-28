@@ -3568,6 +3568,10 @@ export type Workflow = {
                  * Text sent to the contact.
                  */
                 text: string;
+                /**
+                 * Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -4511,6 +4515,7 @@ export type WorkflowDraftDocument = {
             next?: string | null;
         } | {
             text?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'send_message';
             next?: string | null;
@@ -4761,9 +4766,9 @@ export type WorkflowEffectSummary = {
     /**
      * Observed effect result. Absent when the visit did not record it.
      */
-    status?: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed';
+    status?: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent';
     assignee_id?: string;
-    resume?: 'answer' | 'choice' | 'timeout' | 'invalid' | 'accepted' | 'elapsed';
+    resume?: 'answer' | 'choice' | 'timeout' | 'invalid' | 'accepted' | 'elapsed' | 'failed';
     deadline?: string;
     exit?: 'branch' | 'default';
 };
@@ -4810,7 +4815,7 @@ export type WorkflowRun = {
         member_results: Array<{
             step_id: string | null;
             kind: string | null;
-            effect_status: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | null;
+            effect_status: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent' | null;
             run_status: 'queued' | 'running' | 'waiting' | 'retrying' | 'completed' | 'skipped' | 'failed' | 'cancelled';
             /**
              * Current receipt from a provider correlation that names this send. Null means unknown.
@@ -6221,6 +6226,10 @@ export type CreateWorkflow = {
                  * Text sent to the contact.
                  */
                 text: string;
+                /**
+                 * Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6594,6 +6603,10 @@ export type UpdateWorkflow = {
                  * Text sent to the contact.
                  */
                 text: string;
+                /**
+                 * Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -7622,6 +7635,7 @@ export type WorkflowDraftDocumentInput = {
             next?: string | null;
         } | {
             text?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'send_message';
             next?: string | null;

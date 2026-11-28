@@ -3921,6 +3921,10 @@ class WorkflowDefinitionFlowSteps(TypedDict):
     """
     Text sent to the contact.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
+    """
 
 
 class WorkflowDefinitionFlowSteps1TemplateParameters(TypedDict):
@@ -5021,6 +5025,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps(TypedDict, closed=Tru
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps1(TypedDict, closed=True):
     text: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["send_message"]
     next: NotRequired[Optional[str]]
@@ -5281,12 +5286,12 @@ class WorkflowRunCoverage(TypedDict):
 
 
 class WorkflowEffectSummary(TypedDict):
-    status: NotRequired[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed"]]
+    status: NotRequired[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent"]]
     """
     Observed effect result. Absent when the visit did not record it.
     """
     assignee_id: NotRequired[str]
-    resume: NotRequired[Literal["answer", "choice", "timeout", "invalid", "accepted", "elapsed"]]
+    resume: NotRequired[Literal["answer", "choice", "timeout", "invalid", "accepted", "elapsed", "failed"]]
     deadline: NotRequired[str]
     exit: NotRequired[Literal["branch", "default"]]
 
@@ -5303,7 +5308,7 @@ class WorkflowRunLastStep(TypedDict):
 class WorkflowRunBatchMemberResult(TypedDict):
     step_id: Optional[str]
     kind: Optional[str]
-    effect_status: Optional[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed"]]
+    effect_status: Optional[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent"]]
     run_status: Literal["queued", "running", "waiting", "retrying", "completed", "skipped", "failed", "cancelled"]
     provider_receipt: NotRequired[Optional[Literal["accepted", "delivered", "read", "failed"]]]
     """
@@ -6966,6 +6971,10 @@ class CreateWorkflowDefinitionFlowSteps(TypedDict, closed=True):
     """
     Text sent to the contact.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
+    """
 
 
 class CreateWorkflowDefinitionFlowSteps1Choice(TypedDict, closed=True):
@@ -7366,6 +7375,10 @@ class UpdateWorkflowDefinitionFlowSteps(TypedDict, closed=True):
     text: str
     """
     Text sent to the contact.
+    """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
     """
 
 
@@ -8640,6 +8653,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps(TypedDict, 
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps1(TypedDict, closed=True):
     text: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["send_message"]
     next: NotRequired[Optional[str]]
