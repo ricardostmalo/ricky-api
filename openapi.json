@@ -4205,7 +4205,7 @@
             }
           },
           "409": {
-            "description": "`idempotency_conflict`: The `Idempotency-Key` was used for a different request.\n\n`request_processing`: A request with this `Idempotency-Key` is still processing or ended in an unknown state.",
+            "description": "`idempotency_conflict`: The `Idempotency-Key` was used for a different request.\n\n`request_processing`: A request with this `Idempotency-Key` is still processing or ended in an unknown state.\n\n`requires_newer_api`: Use the workflow operation named in the message to work with this definition.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4226,6 +4226,16 @@
           },
           "415": {
             "description": "`unsupported_media_type`: The body must be `application/json`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`rule_violation`: The request breaks a business rule; `message` says which.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7707,7 +7717,7 @@
           "Workflows"
         ],
         "summary": "Preview appointment reminders",
-        "description": "Reads the Odoo appointments an appointment-reminder workflow would message on `date` and says, for each, whether it would be sent and with what text. Sends nothing. Only for workflows with `source.kind` `odoo_appointments`, in an organization with Odoo connected; past days are in the history.\n\nScope: `workflows:read`.",
+        "description": "Reads, live from its source, the appointments an appointment-reminder workflow would message on `date` and says, for each, whether it would be sent and with what text. Sends nothing. Only for appointment sources that can be read live; past days are in the history.\n\nScope: `workflows:read`.",
         "parameters": [
           {
             "name": "workflow_id",
@@ -7734,7 +7744,7 @@
             "name": "appointment_states",
             "in": "query",
             "required": false,
-            "description": "Odoo states to remind instead of the workflow’s, comma-separated, to see what a change would do. Omit it to use the workflow’s.",
+            "description": "Source states to remind instead of the workflow’s, comma-separated, to see what a change would do. Omit it to use the workflow’s.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -7865,7 +7875,7 @@
           "Workflows"
         ],
         "summary": "Get appointment reminder history",
-        "description": "What an appointment-reminder workflow checked in Odoo and sent on `date`, from what Ricky recorded; it does not read Odoo.\n\nScope: `workflows:read`.",
+        "description": "What an appointment-reminder workflow checked in its source and sent on `date`, from what Ricky recorded; it does not read the source.\n\nScope: `workflows:read`.",
         "parameters": [
           {
             "name": "workflow_id",
@@ -8001,8 +8011,8 @@
         "tags": [
           "Workflows"
         ],
-        "summary": "List the Odoo appointment states",
-        "description": "Reads from Odoo, live, every appointment state its installation has: the values an appointment-reminder workflow’s `source.appointment_states` and the preview’s `appointment_states` take. Only for workflows with `source.kind` `odoo_appointments`, in an organization with Odoo connected.\n\nScope: `workflows:read`.",
+        "summary": "List the appointment states of the source",
+        "description": "Reads from the workflow’s appointment source, live, every appointment state it has: the values an appointment-reminder workflow’s `source.appointment_states` and the preview’s `appointment_states` take. Only for appointment sources that can be read live.\n\nScope: `workflows:read`.",
         "parameters": [
           {
             "name": "workflow_id",
@@ -28389,14 +28399,14 @@
         "properties": {
           "value": {
             "type": "string",
-            "description": "State as Odoo stores it.",
+            "description": "State as the source stores it.",
             "examples": [
               "confirmed"
             ]
           },
           "label": {
             "type": "string",
-            "description": "State as Odoo shows it.",
+            "description": "State as the source shows it.",
             "examples": [
               "Confirmada"
             ]
@@ -28406,7 +28416,7 @@
           "value",
           "label"
         ],
-        "description": "An appointment state of the Odoo installation, one of those a reminder workflow can remind."
+        "description": "An appointment state of the connected appointment source, one of those a reminder workflow can remind."
       },
       "ReminderPreview": {
         "type": "object",
@@ -28431,7 +28441,7 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "When Ricky read the appointments from Odoo.",
+            "description": "When Ricky read the appointments from the source.",
             "examples": [
               "2026-10-14T15:30:00.000Z"
             ]
@@ -28441,7 +28451,7 @@
             "items": {
               "$ref": "#/components/schemas/AppointmentState"
             },
-            "description": "Every appointment state the Odoo installation has."
+            "description": "Every appointment state the source has."
           },
           "reminders": {
             "type": "array",
@@ -28450,20 +28460,20 @@
               "properties": {
                 "appointment_id": {
                   "type": "string",
-                  "description": "Appointment ID in Odoo.",
+                  "description": "Appointment ID in the source.",
                   "examples": [
                     "48213"
                   ]
                 },
                 "appointment_state": {
                   "type": "string",
-                  "description": "Appointment state in Odoo.",
+                  "description": "Appointment state in the source.",
                   "examples": [
                     "confirmed"
                   ]
                 },
                 "customer_first_name": {
-                  "description": "Customer first name in Odoo.",
+                  "description": "Customer first name in the source.",
                   "examples": [
                     "Ana"
                   ],
@@ -28473,7 +28483,7 @@
                   ]
                 },
                 "phone": {
-                  "description": "Phone in Odoo.",
+                  "description": "Phone in the source.",
                   "examples": [
                     "+50760001234"
                   ],
@@ -28483,7 +28493,7 @@
                   ]
                 },
                 "branch_name": {
-                  "description": "Branch in Odoo.",
+                  "description": "Branch in the source.",
                   "examples": [
                     "Albrook Mall"
                   ],
@@ -28516,7 +28526,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Why it is not sent: its Odoo state is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent."
+                  "description": "Why it is not sent: its state in the source is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent."
                 },
                 "message": {
                   "type": "string",
@@ -28580,7 +28590,7 @@
                 "delivery"
               ]
             },
-            "description": "Each appointment of that day in Odoo, in start order."
+            "description": "Each appointment of that day in the source, in start order."
           }
         },
         "required": [
@@ -28590,7 +28600,7 @@
           "appointment_states",
           "reminders"
         ],
-        "description": "The Odoo appointments a reminder workflow would message on a coming day."
+        "description": "The appointments a reminder workflow would message on a coming day."
       },
       "ReminderHistory": {
         "type": "object",
@@ -28615,7 +28625,7 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "Times the workflow checked Odoo that day; 0 for days before Ricky recorded them."
+            "description": "Times the workflow checked its source that day; 0 for days before Ricky recorded them."
           },
           "reminders": {
             "type": "array",
@@ -28623,7 +28633,7 @@
               "type": "object",
               "properties": {
                 "customer_first_name": {
-                  "description": "Customer first name in Odoo.",
+                  "description": "Customer first name in the source.",
                   "examples": [
                     "Ana"
                   ],
@@ -28633,7 +28643,7 @@
                   ]
                 },
                 "phone": {
-                  "description": "Phone in Odoo.",
+                  "description": "Phone in the source.",
                   "examples": [
                     "+50760001234"
                   ],
@@ -28643,7 +28653,7 @@
                   ]
                 },
                 "branch_name": {
-                  "description": "Branch in Odoo.",
+                  "description": "Branch in the source.",
                   "examples": [
                     "Albrook Mall"
                   ],
@@ -28683,7 +28693,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Why it is not sent: its Odoo state is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent."
+                  "description": "Why it is not sent: its state in the source is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent."
                 },
                 "message": {
                   "description": "The message sent; null when nothing was sent.",
@@ -29683,16 +29693,20 @@
                                   "properties": {
                                     "channel_id": {
                                       "type": "string",
-                                      "format": "uuid"
+                                      "format": "uuid",
+                                      "description": "WhatsApp channel it sends from. See `GET /channels`."
                                     },
                                     "template_id": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Template ID at Meta."
                                     },
                                     "template_name": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Template name."
                                     },
                                     "language": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Template language code."
                                     },
                                     "parameters": {
                                       "type": "object",
@@ -29702,7 +29716,12 @@
                                       "additionalProperties": {
                                         "anyOf": [
                                           {
-                                            "type": "string"
+                                            "type": "string",
+                                            "enum": [
+                                              "appointment_start",
+                                              "branch_name",
+                                              "customer_first_name"
+                                            ]
                                           },
                                           {
                                             "type": "object",
@@ -29716,10 +29735,12 @@
                                             ]
                                           }
                                         ]
-                                      }
+                                      },
+                                      "description": "Value each template variable takes: a contact datum or a fixed `text`."
                                     },
                                     "has_header_image": {
-                                      "type": "boolean"
+                                      "type": "boolean",
+                                      "description": "Whether an image is stored for the header."
                                     }
                                   },
                                   "required": [
@@ -29730,6 +29751,19 @@
                                     "parameters",
                                     "has_header_image"
                                   ]
+                                },
+                                "on_failure": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                                 }
                               },
                               "required": [
@@ -29738,7 +29772,7 @@
                                 "kind",
                                 "template"
                               ],
-                              "description": "Readable in the complete workflow. Creating or replacing a complete definition through the legacy workflow route rejects this template step."
+                              "description": "Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`."
                             },
                             {
                               "type": "object",
@@ -29846,6 +29880,19 @@
                                     }
                                   ],
                                   "description": "Step to run when the answer matches no option."
+                                },
+                                "on_failure": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                                 }
                               },
                               "required": [
@@ -30012,6 +30059,19 @@
                                     "type": "string",
                                     "format": "uuid"
                                   }
+                                },
+                                "on_failure": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                                 }
                               },
                               "required": [
@@ -30050,6 +30110,19 @@
                                   "type": "string",
                                   "format": "uuid",
                                   "description": "AI agent that answers the conversation."
+                                },
+                                "on_failure": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                                 }
                               },
                               "required": [
@@ -30083,6 +30156,19 @@
                                 "kind": {
                                   "type": "string",
                                   "const": "close_conversation"
+                                },
+                                "on_failure": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                                 }
                               },
                               "required": [
@@ -30229,6 +30315,19 @@
                                   "type": "string",
                                   "format": "uuid",
                                   "description": "Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation."
+                                },
+                                "on_failure": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                                 }
                               },
                               "required": [
@@ -30262,6 +30361,19 @@
                                 "kind": {
                                   "type": "string",
                                   "const": "turn_off_ai"
+                                },
+                                "on_failure": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                                 }
                               },
                               "required": [
@@ -30316,102 +30428,44 @@
                     ]
                   },
                   "source": {
-                    "oneOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "const": "odoo_appointments"
-                          },
-                          "days_ahead": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991,
-                            "description": "Days before the appointment it reminds."
-                          },
-                          "appointment_states": {
-                            "anyOf": [
-                              {
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                }
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Odoo appointment states it reminds; null for every state."
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "days_ahead",
-                          "appointment_states"
-                        ]
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "description": "The connected source the recipients come from, as the workflow catalog names it: a source of appointments or of birthdays."
                       },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "const": "gesden_appointments"
-                          },
-                          "days_ahead": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991,
-                            "description": "Days before the appointment it reminds."
-                          },
-                          "appointment_states": {
+                      "days_ahead": {
+                        "description": "Appointment sources: days before the appointment it reminds.",
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "appointment_states": {
+                        "description": "Appointment sources: the states it reminds, as the source stores them; null for every state.",
+                        "anyOf": [
+                          {
                             "type": "array",
                             "items": {
                               "type": "string"
-                            },
-                            "description": "GesDen appointment states it reminds, by their GesDen id."
+                            }
                           },
-                          "requested_by": {
-                            "description": "GesDen \"Solicitante\" an appointment must carry to be reminded, compared trimmed and case-insensitive; null reminds every appointment of the day.",
-                            "type": [
-                              "string",
-                              "null"
-                            ]
+                          {
+                            "type": "null"
                           }
-                        },
-                        "required": [
-                          "kind",
-                          "days_ahead",
-                          "appointment_states",
-                          "requested_by"
                         ]
                       },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "const": "odoo_birthdays"
-                          }
-                        },
-                        "required": [
-                          "kind"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "const": "gesden_birthdays"
-                          }
-                        },
-                        "required": [
-                          "kind"
+                      "requested_by": {
+                        "description": "Sources that record who requested an appointment: the requester an appointment must carry to be reminded, compared trimmed and case-insensitive; null reminds every appointment of the day.",
+                        "type": [
+                          "string",
+                          "null"
                         ]
                       }
+                    },
+                    "required": [
+                      "kind"
                     ],
-                    "description": "Who it messages: Odoo or GesDen appointments, or birthdays from Odoo or GesDen."
+                    "description": "Who it messages: the recipients its connected source lists for the day, with that source’s settings."
                   },
                   "close_after_send": {
                     "description": "Close only when this send opened the conversation and no later message arrived.",
@@ -30475,7 +30529,7 @@
                   "source",
                   "template"
                 ],
-                "description": "Sends a WhatsApp template every day from Odoo or GesDen. Created and edited in Ricky; the API reads, activates, pauses and deletes it."
+                "description": "Sends a WhatsApp template every day to the recipients of a connected source. Created and edited in Ricky; the API reads, activates, pauses and deletes it."
               }
             ]
           },
@@ -31968,6 +32022,109 @@
               "field"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "compare"
+              },
+              "field": {
+                "type": "string",
+                "const": "lead_status"
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "is",
+                  "is_not"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "new",
+                    "open",
+                    "in_progress",
+                    "attempted",
+                    "connected",
+                    "unqualified",
+                    "bad_timing"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "field"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "compare"
+              },
+              "field": {
+                "type": "string",
+                "const": "conversation_origin"
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "is",
+                  "is_not"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ad",
+                    "no_ad"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "field"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "compare"
+              },
+              "field": {
+                "type": "string",
+                "const": "last_contact_message"
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "older_than",
+                  "newer_than"
+                ]
+              },
+              "seconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "field"
+            ],
+            "additionalProperties": false
           }
         ]
       },
@@ -33265,6 +33422,25 @@
                         "config"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "call_ended"
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "config"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
@@ -33426,6 +33602,12 @@
                               },
                               "additionalProperties": false
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -33487,6 +33669,12 @@
                               ]
                             },
                             "on_timeout": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "on_failure": {
                               "type": [
                                 "string",
                                 "null"
@@ -33600,6 +33788,12 @@
                                 "type": "string"
                               }
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -33626,6 +33820,12 @@
                           "properties": {
                             "agent_id": {
                               "type": "string"
+                            },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             },
                             "id": {
                               "type": "string",
@@ -33654,6 +33854,12 @@
                             "only_if_opened_by_send": {
                               "type": "boolean"
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -33681,6 +33887,12 @@
                             "agent_id": {
                               "type": "string"
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -33705,6 +33917,12 @@
                         {
                           "type": "object",
                           "properties": {
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -33787,6 +34005,12 @@
                               "type": "string",
                               "format": "uuid"
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -33814,6 +34038,12 @@
                             "tag_id": {
                               "type": "string",
                               "format": "uuid"
+                            },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             },
                             "id": {
                               "type": "string",
@@ -33892,6 +34122,12 @@
                                 }
                               ]
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -33916,6 +34152,12 @@
                         {
                           "type": "object",
                           "properties": {
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -33942,6 +34184,12 @@
                           "properties": {
                             "text": {
                               "type": "string"
+                            },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             },
                             "id": {
                               "type": "string",
@@ -34075,12 +34323,93 @@
                             "kind"
                           ],
                           "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "id": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "reopen_conversation"
+                            },
+                            "next": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "file_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "caption": {
+                              "type": "string"
+                            },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "id": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "send_file"
+                            },
+                            "next": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind"
+                          ],
+                          "additionalProperties": false
                         }
                       ]
                     }
                   }
                 },
                 "additionalProperties": false
+              },
+              "exit_conditions": {
+                "description": "What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.",
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "contact_wrote",
+                    "person_wrote",
+                    "conversation_closed",
+                    "conversation_reassigned"
+                  ]
+                }
               }
             },
             "required": [
@@ -34704,7 +35033,10 @@
               "missed",
               "failed",
               "outside_service_window",
-              "sent"
+              "sent",
+              "reopened",
+              "file_unavailable",
+              "step_failed"
             ]
           },
           "assignee_id": {
@@ -35044,7 +35376,10 @@
                                     "missed",
                                     "failed",
                                     "outside_service_window",
-                                    "sent"
+                                    "sent",
+                                    "reopened",
+                                    "file_unavailable",
+                                    "step_failed"
                                   ]
                                 },
                                 {
@@ -39337,6 +39672,19 @@
                                 }
                               ],
                               "description": "Step to run when the answer matches no option."
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -39577,6 +39925,19 @@
                                 "type": "string",
                                 "format": "uuid"
                               }
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -39616,6 +39977,19 @@
                               "type": "string",
                               "format": "uuid",
                               "description": "AI agent that answers the conversation."
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -39650,6 +40024,19 @@
                             "kind": {
                               "type": "string",
                               "const": "close_conversation"
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -39800,6 +40187,19 @@
                               "type": "string",
                               "format": "uuid",
                               "description": "Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation."
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -39834,6 +40234,19 @@
                             "kind": {
                               "type": "string",
                               "const": "turn_off_ai"
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -39843,6 +40256,157 @@
                           ],
                           "additionalProperties": false,
                           "description": "Turns the AI off in the conversation, whoever turned it on."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                              "description": "Step ID: letters, digits, `_` or `-`, up to 64."
+                            },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run next; null ends the flow."
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "send_whatsapp_template"
+                            },
+                            "template": {
+                              "type": "object",
+                              "properties": {
+                                "channel_id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "description": "WhatsApp channel it sends from. See `GET /channels`."
+                                },
+                                "template_id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Template ID at Meta."
+                                },
+                                "template_name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 512,
+                                  "description": "Template name."
+                                },
+                                "language": {
+                                  "type": "string",
+                                  "minLength": 2,
+                                  "maxLength": 20,
+                                  "description": "Template language code."
+                                },
+                                "parameters": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "customer_first_name"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "text": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "text"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "description": "Value each template variable takes: a contact datum or a fixed `text`."
+                                },
+                                "has_header_image": {
+                                  "description": "`true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.",
+                                  "type": "boolean"
+                                },
+                                "header_media": {
+                                  "description": "The header image, when the template has one.",
+                                  "type": "object",
+                                  "properties": {
+                                    "attachment_id": {
+                                      "type": "string",
+                                      "pattern": "^[0-9a-f]{64}$",
+                                      "description": "A header file of this organization, as a workflow version names it."
+                                    },
+                                    "file_name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 255,
+                                      "description": "File name."
+                                    },
+                                    "mime_type": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100,
+                                      "description": "Media type of the file."
+                                    },
+                                    "size": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991,
+                                      "description": "Size in bytes."
+                                    }
+                                  },
+                                  "required": [
+                                    "attachment_id",
+                                    "file_name",
+                                    "mime_type",
+                                    "size"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "channel_id",
+                                "template_id",
+                                "template_name",
+                                "language",
+                                "parameters"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "next",
+                            "kind",
+                            "template"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`."
                         }
                       ],
                       "description": "One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target."
@@ -40424,6 +40988,19 @@
                                 }
                               ],
                               "description": "Step to run when the answer matches no option."
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -40664,6 +41241,19 @@
                                 "type": "string",
                                 "format": "uuid"
                               }
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -40703,6 +41293,19 @@
                               "type": "string",
                               "format": "uuid",
                               "description": "AI agent that answers the conversation."
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -40737,6 +41340,19 @@
                             "kind": {
                               "type": "string",
                               "const": "close_conversation"
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -40887,6 +41503,19 @@
                               "type": "string",
                               "format": "uuid",
                               "description": "Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation."
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -40921,6 +41550,19 @@
                             "kind": {
                               "type": "string",
                               "const": "turn_off_ai"
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
                             }
                           },
                           "required": [
@@ -40930,6 +41572,157 @@
                           ],
                           "additionalProperties": false,
                           "description": "Turns the AI off in the conversation, whoever turned it on."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                              "description": "Step ID: letters, digits, `_` or `-`, up to 64."
+                            },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run next; null ends the flow."
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "send_whatsapp_template"
+                            },
+                            "template": {
+                              "type": "object",
+                              "properties": {
+                                "channel_id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "description": "WhatsApp channel it sends from. See `GET /channels`."
+                                },
+                                "template_id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Template ID at Meta."
+                                },
+                                "template_name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 512,
+                                  "description": "Template name."
+                                },
+                                "language": {
+                                  "type": "string",
+                                  "minLength": 2,
+                                  "maxLength": 20,
+                                  "description": "Template language code."
+                                },
+                                "parameters": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "customer_first_name"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "text": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "text"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "description": "Value each template variable takes: a contact datum or a fixed `text`."
+                                },
+                                "has_header_image": {
+                                  "description": "`true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.",
+                                  "type": "boolean"
+                                },
+                                "header_media": {
+                                  "description": "The header image, when the template has one.",
+                                  "type": "object",
+                                  "properties": {
+                                    "attachment_id": {
+                                      "type": "string",
+                                      "pattern": "^[0-9a-f]{64}$",
+                                      "description": "A header file of this organization, as a workflow version names it."
+                                    },
+                                    "file_name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 255,
+                                      "description": "File name."
+                                    },
+                                    "mime_type": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100,
+                                      "description": "Media type of the file."
+                                    },
+                                    "size": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991,
+                                      "description": "Size in bytes."
+                                    }
+                                  },
+                                  "required": [
+                                    "attachment_id",
+                                    "file_name",
+                                    "mime_type",
+                                    "size"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "channel_id",
+                                "template_id",
+                                "template_name",
+                                "language",
+                                "parameters"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "on_failure": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run when this step fails for good («Si falla»); null ends the run failed."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "next",
+                            "kind",
+                            "template"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`."
                         }
                       ],
                       "description": "One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target."
@@ -42812,6 +43605,109 @@
               "field"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "compare"
+              },
+              "field": {
+                "type": "string",
+                "const": "lead_status"
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "is",
+                  "is_not"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "new",
+                    "open",
+                    "in_progress",
+                    "attempted",
+                    "connected",
+                    "unqualified",
+                    "bad_timing"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "field"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "compare"
+              },
+              "field": {
+                "type": "string",
+                "const": "conversation_origin"
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "is",
+                  "is_not"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ad",
+                    "no_ad"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "field"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "compare"
+              },
+              "field": {
+                "type": "string",
+                "const": "last_contact_message"
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "older_than",
+                  "newer_than"
+                ]
+              },
+              "seconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "field"
+            ],
+            "additionalProperties": false
           }
         ]
       },
@@ -44109,6 +45005,25 @@
                         "config"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "call_ended"
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "config"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
@@ -44270,6 +45185,12 @@
                               },
                               "additionalProperties": false
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -44331,6 +45252,12 @@
                               ]
                             },
                             "on_timeout": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "on_failure": {
                               "type": [
                                 "string",
                                 "null"
@@ -44444,6 +45371,12 @@
                                 "type": "string"
                               }
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -44470,6 +45403,12 @@
                           "properties": {
                             "agent_id": {
                               "type": "string"
+                            },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             },
                             "id": {
                               "type": "string",
@@ -44498,6 +45437,12 @@
                             "only_if_opened_by_send": {
                               "type": "boolean"
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -44525,6 +45470,12 @@
                             "agent_id": {
                               "type": "string"
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -44549,6 +45500,12 @@
                         {
                           "type": "object",
                           "properties": {
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -44631,6 +45588,12 @@
                               "type": "string",
                               "format": "uuid"
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -44658,6 +45621,12 @@
                             "tag_id": {
                               "type": "string",
                               "format": "uuid"
+                            },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             },
                             "id": {
                               "type": "string",
@@ -44736,6 +45705,12 @@
                                 }
                               ]
                             },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -44760,6 +45735,12 @@
                         {
                           "type": "object",
                           "properties": {
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "id": {
                               "type": "string",
                               "pattern": "\\S"
@@ -44786,6 +45767,12 @@
                           "properties": {
                             "text": {
                               "type": "string"
+                            },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             },
                             "id": {
                               "type": "string",
@@ -44919,12 +45906,93 @@
                             "kind"
                           ],
                           "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "id": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "reopen_conversation"
+                            },
+                            "next": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "file_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "caption": {
+                              "type": "string"
+                            },
+                            "on_failure": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "id": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "send_file"
+                            },
+                            "next": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind"
+                          ],
+                          "additionalProperties": false
                         }
                       ]
                     }
                   }
                 },
                 "additionalProperties": false
+              },
+              "exit_conditions": {
+                "description": "What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.",
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "contact_wrote",
+                    "person_wrote",
+                    "conversation_closed",
+                    "conversation_reassigned"
+                  ]
+                }
               }
             },
             "required": [

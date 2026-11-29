@@ -3092,21 +3092,21 @@ export type ResolutionsReport = {
 };
 
 /**
- * An appointment state of the Odoo installation, one of those a reminder workflow can remind.
+ * An appointment state of the connected appointment source, one of those a reminder workflow can remind.
  */
 export type AppointmentState = {
     /**
-     * State as Odoo stores it.
+     * State as the source stores it.
      */
     value: string;
     /**
-     * State as Odoo shows it.
+     * State as the source shows it.
      */
     label: string;
 };
 
 /**
- * The Odoo appointments a reminder workflow would message on a coming day.
+ * The appointments a reminder workflow would message on a coming day.
  */
 export type ReminderPreview = {
     /**
@@ -3118,35 +3118,35 @@ export type ReminderPreview = {
      */
     timezone: string;
     /**
-     * When Ricky read the appointments from Odoo.
+     * When Ricky read the appointments from the source.
      */
     checked_at: string;
     /**
-     * Every appointment state the Odoo installation has.
+     * Every appointment state the source has.
      */
     appointment_states: Array<AppointmentState>;
     /**
-     * Each appointment of that day in Odoo, in start order.
+     * Each appointment of that day in the source, in start order.
      */
     reminders: Array<{
         /**
-         * Appointment ID in Odoo.
+         * Appointment ID in the source.
          */
         appointment_id: string;
         /**
-         * Appointment state in Odoo.
+         * Appointment state in the source.
          */
         appointment_state: string;
         /**
-         * Customer first name in Odoo.
+         * Customer first name in the source.
          */
         customer_first_name: string | null;
         /**
-         * Phone in Odoo.
+         * Phone in the source.
          */
         phone: string | null;
         /**
-         * Branch in Odoo.
+         * Branch in the source.
          */
         branch_name: string | null;
         /**
@@ -3154,7 +3154,7 @@ export type ReminderPreview = {
          */
         starts_at: string;
         /**
-         * Why it is not sent: its Odoo state is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent.
+         * Why it is not sent: its state in the source is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent.
          */
         excluded_because: 'state' | 'name' | 'branch' | 'phone' | null;
         /**
@@ -3190,7 +3190,7 @@ export type ReminderHistory = {
      */
     timezone: string;
     /**
-     * Times the workflow checked Odoo that day; 0 for days before Ricky recorded them.
+     * Times the workflow checked its source that day; 0 for days before Ricky recorded them.
      */
     evaluations_recorded: number;
     /**
@@ -3198,15 +3198,15 @@ export type ReminderHistory = {
      */
     reminders: Array<{
         /**
-         * Customer first name in Odoo.
+         * Customer first name in the source.
          */
         customer_first_name: string | null;
         /**
-         * Phone in Odoo.
+         * Phone in the source.
          */
         phone: string | null;
         /**
-         * Branch in Odoo.
+         * Branch in the source.
          */
         branch_name: string | null;
         /**
@@ -3214,7 +3214,7 @@ export type ReminderHistory = {
          */
         starts_at: string | null;
         /**
-         * Why it is not sent: its Odoo state is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent.
+         * Why it is not sent: its state in the source is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent.
          */
         excluded_because: 'state' | 'name' | 'branch' | 'phone' | null;
         /**
@@ -3583,17 +3583,39 @@ export type Workflow = {
                 next: string | null;
                 kind: 'send_whatsapp_template';
                 template: {
+                    /**
+                     * WhatsApp channel it sends from. See `GET /channels`.
+                     */
                     channel_id: string;
+                    /**
+                     * Template ID at Meta.
+                     */
                     template_id: string;
+                    /**
+                     * Template name.
+                     */
                     template_name: string;
+                    /**
+                     * Template language code.
+                     */
                     language: string;
+                    /**
+                     * Value each template variable takes: a contact datum or a fixed `text`.
+                     */
                     parameters: {
-                        [key: string]: string | {
+                        [key: string]: 'appointment_start' | 'branch_name' | 'customer_first_name' | {
                             text: string;
                         };
                     };
+                    /**
+                     * Whether an image is stored for the header.
+                     */
                     has_header_image: boolean;
                 };
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -3641,6 +3663,10 @@ export type Workflow = {
                  * Step to run when the answer matches no option.
                  */
                 on_invalid: string | null;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -3701,6 +3727,10 @@ export type Workflow = {
                  * Members who take new conversations in turn, when there are two or more.
                  */
                 user_ids?: Array<string>;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -3715,6 +3745,10 @@ export type Workflow = {
                  * AI agent that answers the conversation.
                  */
                 agent_id: string;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -3725,6 +3759,10 @@ export type Workflow = {
                  */
                 next: string | null;
                 kind: 'close_conversation';
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -3777,6 +3815,10 @@ export type Workflow = {
                  * Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
                  */
                 agent_id: string;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -3787,6 +3829,10 @@ export type Workflow = {
                  */
                 next: string | null;
                 kind: 'turn_off_ai';
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             }>;
         };
     } | {
@@ -3802,36 +3848,25 @@ export type Workflow = {
             timezone: string;
         };
         /**
-         * Who it messages: Odoo or GesDen appointments, or birthdays from Odoo or GesDen.
+         * Who it messages: the recipients its connected source lists for the day, with that source’s settings.
          */
         source: {
-            kind: 'odoo_appointments';
             /**
-             * Days before the appointment it reminds.
+             * The connected source the recipients come from, as the workflow catalog names it: a source of appointments or of birthdays.
              */
-            days_ahead: number;
+            kind: string;
             /**
-             * Odoo appointment states it reminds; null for every state.
+             * Appointment sources: days before the appointment it reminds.
              */
-            appointment_states: Array<string> | null;
-        } | {
-            kind: 'gesden_appointments';
+            days_ahead?: number;
             /**
-             * Days before the appointment it reminds.
+             * Appointment sources: the states it reminds, as the source stores them; null for every state.
              */
-            days_ahead: number;
+            appointment_states?: Array<string> | null;
             /**
-             * GesDen appointment states it reminds, by their GesDen id.
+             * Sources that record who requested an appointment: the requester an appointment must carry to be reminded, compared trimmed and case-insensitive; null reminds every appointment of the day.
              */
-            appointment_states: Array<string>;
-            /**
-             * GesDen "Solicitante" an appointment must carry to be reminded, compared trimmed and case-insensitive; null reminds every appointment of the day.
-             */
-            requested_by: string | null;
-        } | {
-            kind: 'odoo_birthdays';
-        } | {
-            kind: 'gesden_birthdays';
+            requested_by?: string | null;
         };
         /**
          * Close only when this send opened the conversation and no later message arrived.
@@ -4249,6 +4284,21 @@ export type WorkflowV2DraftCondition = {
     value?: string | number | boolean;
     field_definition_id?: string;
     field_type?: 'text' | 'long_text' | 'number' | 'date' | 'boolean' | 'select' | 'multi_select';
+} | {
+    kind: 'compare';
+    field: 'lead_status';
+    operator?: 'is' | 'is_not';
+    values?: Array<'new' | 'open' | 'in_progress' | 'attempted' | 'connected' | 'unqualified' | 'bad_timing'>;
+} | {
+    kind: 'compare';
+    field: 'conversation_origin';
+    operator?: 'is' | 'is_not';
+    values?: Array<'ad' | 'no_ad'>;
+} | {
+    kind: 'compare';
+    field: 'last_contact_message';
+    operator?: 'older_than' | 'newer_than';
+    seconds?: number;
 };
 
 export type WorkflowDraftCondition = {
@@ -4510,6 +4560,11 @@ export type WorkflowDraftDocument = {
         config: {
             [key: string]: never;
         };
+    } | {
+        kind: 'call_ended';
+        config: {
+            [key: string]: never;
+        };
     }>;
     condition?: WorkflowV2DraftCondition | null;
     flow?: {
@@ -4545,6 +4600,7 @@ export type WorkflowDraftDocument = {
                     };
                 };
             };
+            on_failure?: string | null;
             id: string;
             kind: 'send_whatsapp_template';
             next?: string | null;
@@ -4559,6 +4615,7 @@ export type WorkflowDraftDocument = {
             timeout_seconds?: number;
             on_invalid?: string | null;
             on_timeout?: string | null;
+            on_failure?: string | null;
             id: string;
             kind: 'ask_question';
             next?: string | null;
@@ -4580,25 +4637,30 @@ export type WorkflowDraftDocument = {
         } | {
             user_id?: string;
             user_ids?: Array<string>;
+            on_failure?: string | null;
             id: string;
             kind: 'assign_user';
             next?: string | null;
         } | {
             agent_id?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'assign_agent';
             next?: string | null;
         } | {
             only_if_opened_by_send?: boolean;
+            on_failure?: string | null;
             id: string;
             kind: 'close_conversation';
             next?: string | null;
         } | {
             agent_id?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'turn_on_ai';
             next?: string | null;
         } | {
+            on_failure?: string | null;
             id: string;
             kind: 'turn_off_ai';
             next?: string | null;
@@ -4614,11 +4676,13 @@ export type WorkflowDraftDocument = {
             next?: string | null;
         } | {
             tag_id?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'add_contact_tag';
             next?: string | null;
         } | {
             tag_id?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'remove_contact_tag';
             next?: string | null;
@@ -4630,15 +4694,18 @@ export type WorkflowDraftDocument = {
             } | {
                 kind: 'clear';
             };
+            on_failure?: string | null;
             id: string;
             kind: 'set_contact_field';
             next?: string | null;
         } | {
+            on_failure?: string | null;
             id: string;
             kind: 'clear_assignee';
             next?: string | null;
         } | {
             text?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'add_internal_note';
             next?: string | null;
@@ -4664,8 +4731,24 @@ export type WorkflowDraftDocument = {
             id: string;
             kind: 'send_http_request';
             next?: string | null;
+        } | {
+            on_failure?: string | null;
+            id: string;
+            kind: 'reopen_conversation';
+            next?: string | null;
+        } | {
+            file_id?: string;
+            caption?: string;
+            on_failure?: string | null;
+            id: string;
+            kind: 'send_file';
+            next?: string | null;
         }>;
     };
+    /**
+     * What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
+     */
+    exit_conditions?: Array<'contact_wrote' | 'person_wrote' | 'conversation_closed' | 'conversation_reassigned'>;
 };
 
 export type WorkflowDraftCopy = {
@@ -4804,7 +4887,7 @@ export type WorkflowEffectSummary = {
     /**
      * Observed effect result. Absent when the visit did not record it.
      */
-    status?: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent';
+    status?: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent' | 'reopened' | 'file_unavailable' | 'step_failed';
     assignee_id?: string;
     resume?: 'answer' | 'choice' | 'timeout' | 'invalid' | 'accepted' | 'elapsed' | 'failed' | 'responded';
     deadline?: string;
@@ -4861,7 +4944,7 @@ export type WorkflowRun = {
         member_results: Array<{
             step_id: string | null;
             kind: string | null;
-            effect_status: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent' | null;
+            effect_status: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent' | 'reopened' | 'file_unavailable' | 'step_failed' | null;
             run_status: 'queued' | 'running' | 'waiting' | 'retrying' | 'completed' | 'skipped' | 'failed' | 'cancelled';
             /**
              * Current receipt from a provider correlation that names this send. Null means unknown.
@@ -6323,6 +6406,10 @@ export type CreateWorkflow = {
                  * Step to run when the answer matches no option.
                  */
                 on_invalid: string | null;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6413,6 +6500,10 @@ export type CreateWorkflow = {
                  * Members who take new conversations in turn, when there are two or more.
                  */
                 user_ids?: Array<string>;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6427,6 +6518,10 @@ export type CreateWorkflow = {
                  * AI agent that answers the conversation.
                  */
                 agent_id: string;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6437,6 +6532,10 @@ export type CreateWorkflow = {
                  */
                 next: string | null;
                 kind: 'close_conversation';
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6489,6 +6588,10 @@ export type CreateWorkflow = {
                  * Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
                  */
                 agent_id: string;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6499,6 +6602,75 @@ export type CreateWorkflow = {
                  */
                 next: string | null;
                 kind: 'turn_off_ai';
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
+            } | {
+                /**
+                 * Step ID: letters, digits, `_` or `-`, up to 64.
+                 */
+                id: string;
+                /**
+                 * Step to run next; null ends the flow.
+                 */
+                next: string | null;
+                kind: 'send_whatsapp_template';
+                template: {
+                    /**
+                     * WhatsApp channel it sends from. See `GET /channels`.
+                     */
+                    channel_id: string;
+                    /**
+                     * Template ID at Meta.
+                     */
+                    template_id: string;
+                    /**
+                     * Template name.
+                     */
+                    template_name: string;
+                    /**
+                     * Template language code.
+                     */
+                    language: string;
+                    /**
+                     * Value each template variable takes: a contact datum or a fixed `text`.
+                     */
+                    parameters: {
+                        [key: string]: 'customer_first_name' | {
+                            text: string;
+                        };
+                    };
+                    /**
+                     * `true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.
+                     */
+                    has_header_image?: boolean;
+                    /**
+                     * The header image, when the template has one.
+                     */
+                    header_media?: {
+                        /**
+                         * A header file of this organization, as a workflow version names it.
+                         */
+                        attachment_id: string;
+                        /**
+                         * File name.
+                         */
+                        file_name: string;
+                        /**
+                         * Media type of the file.
+                         */
+                        mime_type: string;
+                        /**
+                         * Size in bytes.
+                         */
+                        size: number;
+                    };
+                };
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             }>;
         };
     };
@@ -6700,6 +6872,10 @@ export type UpdateWorkflow = {
                  * Step to run when the answer matches no option.
                  */
                 on_invalid: string | null;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6790,6 +6966,10 @@ export type UpdateWorkflow = {
                  * Members who take new conversations in turn, when there are two or more.
                  */
                 user_ids?: Array<string>;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6804,6 +6984,10 @@ export type UpdateWorkflow = {
                  * AI agent that answers the conversation.
                  */
                 agent_id: string;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6814,6 +6998,10 @@ export type UpdateWorkflow = {
                  */
                 next: string | null;
                 kind: 'close_conversation';
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6866,6 +7054,10 @@ export type UpdateWorkflow = {
                  * Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
                  */
                 agent_id: string;
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             } | {
                 /**
                  * Step ID: letters, digits, `_` or `-`, up to 64.
@@ -6876,6 +7068,75 @@ export type UpdateWorkflow = {
                  */
                 next: string | null;
                 kind: 'turn_off_ai';
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
+            } | {
+                /**
+                 * Step ID: letters, digits, `_` or `-`, up to 64.
+                 */
+                id: string;
+                /**
+                 * Step to run next; null ends the flow.
+                 */
+                next: string | null;
+                kind: 'send_whatsapp_template';
+                template: {
+                    /**
+                     * WhatsApp channel it sends from. See `GET /channels`.
+                     */
+                    channel_id: string;
+                    /**
+                     * Template ID at Meta.
+                     */
+                    template_id: string;
+                    /**
+                     * Template name.
+                     */
+                    template_name: string;
+                    /**
+                     * Template language code.
+                     */
+                    language: string;
+                    /**
+                     * Value each template variable takes: a contact datum or a fixed `text`.
+                     */
+                    parameters: {
+                        [key: string]: 'customer_first_name' | {
+                            text: string;
+                        };
+                    };
+                    /**
+                     * `true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.
+                     */
+                    has_header_image?: boolean;
+                    /**
+                     * The header image, when the template has one.
+                     */
+                    header_media?: {
+                        /**
+                         * A header file of this organization, as a workflow version names it.
+                         */
+                        attachment_id: string;
+                        /**
+                         * File name.
+                         */
+                        file_name: string;
+                        /**
+                         * Media type of the file.
+                         */
+                        mime_type: string;
+                        /**
+                         * Size in bytes.
+                         */
+                        size: number;
+                    };
+                };
+                /**
+                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
+                 */
+                on_failure?: string | null;
             }>;
         };
     };
@@ -7415,6 +7676,21 @@ export type WorkflowV2DraftConditionInput = {
     value?: string | number | boolean;
     field_definition_id?: string;
     field_type?: 'text' | 'long_text' | 'number' | 'date' | 'boolean' | 'select' | 'multi_select';
+} | {
+    kind: 'compare';
+    field: 'lead_status';
+    operator?: 'is' | 'is_not';
+    values?: Array<'new' | 'open' | 'in_progress' | 'attempted' | 'connected' | 'unqualified' | 'bad_timing'>;
+} | {
+    kind: 'compare';
+    field: 'conversation_origin';
+    operator?: 'is' | 'is_not';
+    values?: Array<'ad' | 'no_ad'>;
+} | {
+    kind: 'compare';
+    field: 'last_contact_message';
+    operator?: 'older_than' | 'newer_than';
+    seconds?: number;
 };
 
 export type WorkflowDraftConditionInput = {
@@ -7676,6 +7952,11 @@ export type WorkflowDraftDocumentInput = {
         config: {
             [key: string]: never;
         };
+    } | {
+        kind: 'call_ended';
+        config: {
+            [key: string]: never;
+        };
     }>;
     condition?: WorkflowV2DraftConditionInput | null;
     flow?: {
@@ -7711,6 +7992,7 @@ export type WorkflowDraftDocumentInput = {
                     };
                 };
             };
+            on_failure?: string | null;
             id: string;
             kind: 'send_whatsapp_template';
             next?: string | null;
@@ -7725,6 +8007,7 @@ export type WorkflowDraftDocumentInput = {
             timeout_seconds?: number;
             on_invalid?: string | null;
             on_timeout?: string | null;
+            on_failure?: string | null;
             id: string;
             kind: 'ask_question';
             next?: string | null;
@@ -7746,25 +8029,30 @@ export type WorkflowDraftDocumentInput = {
         } | {
             user_id?: string;
             user_ids?: Array<string>;
+            on_failure?: string | null;
             id: string;
             kind: 'assign_user';
             next?: string | null;
         } | {
             agent_id?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'assign_agent';
             next?: string | null;
         } | {
             only_if_opened_by_send?: boolean;
+            on_failure?: string | null;
             id: string;
             kind: 'close_conversation';
             next?: string | null;
         } | {
             agent_id?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'turn_on_ai';
             next?: string | null;
         } | {
+            on_failure?: string | null;
             id: string;
             kind: 'turn_off_ai';
             next?: string | null;
@@ -7780,11 +8068,13 @@ export type WorkflowDraftDocumentInput = {
             next?: string | null;
         } | {
             tag_id?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'add_contact_tag';
             next?: string | null;
         } | {
             tag_id?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'remove_contact_tag';
             next?: string | null;
@@ -7796,15 +8086,18 @@ export type WorkflowDraftDocumentInput = {
             } | {
                 kind: 'clear';
             };
+            on_failure?: string | null;
             id: string;
             kind: 'set_contact_field';
             next?: string | null;
         } | {
+            on_failure?: string | null;
             id: string;
             kind: 'clear_assignee';
             next?: string | null;
         } | {
             text?: string;
+            on_failure?: string | null;
             id: string;
             kind: 'add_internal_note';
             next?: string | null;
@@ -7830,8 +8123,24 @@ export type WorkflowDraftDocumentInput = {
             id: string;
             kind: 'send_http_request';
             next?: string | null;
+        } | {
+            on_failure?: string | null;
+            id: string;
+            kind: 'reopen_conversation';
+            next?: string | null;
+        } | {
+            file_id?: string;
+            caption?: string;
+            on_failure?: string | null;
+            id: string;
+            kind: 'send_file';
+            next?: string | null;
         }>;
     };
+    /**
+     * What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
+     */
+    exit_conditions?: Array<'contact_wrote' | 'person_wrote' | 'conversation_closed' | 'conversation_reassigned'>;
 };
 
 export type WorkflowExpectedDraftInput = {
@@ -9723,6 +10032,8 @@ export type CreateWorkflowErrors = {
      * `idempotency_conflict`: The `Idempotency-Key` was used for a different request.
      *
      * `request_processing`: A request with this `Idempotency-Key` is still processing or ended in an unknown state.
+     *
+     * `requires_newer_api`: Use the workflow operation named in the message to work with this definition.
      */
     409: Error;
     /**
@@ -9733,6 +10044,10 @@ export type CreateWorkflowErrors = {
      * `unsupported_media_type`: The body must be `application/json`.
      */
     415: Error;
+    /**
+     * `rule_violation`: The request breaks a business rule; `message` says which.
+     */
+    422: Error;
     /**
      * `rate_limited`: More than 120 requests this minute with this key; see `Retry-After`.
      */
@@ -11323,7 +11638,7 @@ export type PreviewWorkflowRemindersData = {
          */
         date: string;
         /**
-         * Odoo states to remind instead of the workflow’s, comma-separated, to see what a change would do. Omit it to use the workflow’s.
+         * Source states to remind instead of the workflow’s, comma-separated, to see what a change would do. Omit it to use the workflow’s.
          */
         appointment_states?: string;
     };

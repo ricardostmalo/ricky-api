@@ -6,6 +6,10 @@ URL: https://getricky.ai/en/docs/api/changelog
 
 This page records changes to the API. A breaking change only ships in a new path version and is announced here.
 
+## November 28, 2026
+
+**`on_failure` on every action and the reply window on every `send_message`.** Every action that can fail (all but `decision`, `wait`, `end` and the call answers) accepts and returns an optional `on_failure`: the id of the step that follows when the action cannot be completed (the agent, member, tag or field no longer exists, or the failure outlasted the retries), or `null` to end the run failed with the reason `step_failed`. Every `send_message`, with or without `on_failure`, checks the channel's reply window before sending and waits until the channel accepts the message before going on at `next`; without `on_failure`, a message that does not arrive ends the run failed instead of moving on. In history, a visit can carry the status `step_failed` with `resume: "failed"`. The shape change is compatible (the fields are optional); the behaviour of `send_message` without `on_failure` changes.
+
 ## November 27, 2026
 
 Creating or replacing a complete conversation workflow through REST, the assistant or MCP now checks the same graph rules as draft saves. Give every step a unique non-empty id and a supported kind. Connect all steps from the entry using exits the configured step can take. Every target must exist, every condition must have a kind, and every comparison must name its field. The first violation returns `invalid_input` with its path. A rejected replacement preserves the current definition. A deprecated `branch` step is checked as the `decision` it becomes.

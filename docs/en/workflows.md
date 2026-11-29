@@ -167,7 +167,7 @@ When a check fails, the response is `400 invalid_input` with `param: "definition
 
 | `kind`               | Does                                                                                                                                           | Fields                                                                         |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `send_message`       | Sends a text.                                                                                                                                  | `text`                                                                         |
+| `send_message`       | Sends a text: checks the reply window and waits until the channel accepts it before going on at `next`.                                        | `text`, `on_failure`                                                           |
 | `ask_question`       | Asks and waits for the answer. With `choices`, shows buttons or a list.                                                                        | `text`, `answer_key`, `choices`, `timeout_seconds`, `on_timeout`, `on_invalid` |
 | `decision`           | Checks its branches in order and goes on through the first whose condition holds. When none holds, goes to `next`.                             | `branches`, `next` ([below](#decision))                                        |
 | `wait`               | Waits before the next step, up to 7 days.                                                                                                      | `seconds`                                                                      |
@@ -184,7 +184,9 @@ A `call_received` workflow needs a `channel` `is` comparison in its `condition`,
 
 A `schedule` or `conversation_assigned` workflow takes only `turn_on_ai`, `turn_off_ai`, `decision` and `end`.
 
-A workflow's messages are free-form text. So they only arrive inside the channel's reply window; on WhatsApp, 24 hours from the contact's last message.
+A workflow's messages are free-form text. So they only arrive inside the channel's reply window; on WhatsApp, 24 hours from the contact's last message. Outside it, `send_message` sends nothing and the run ends failed.
+
+Every action that can fail (all but `decision`, `wait`, `end`, `answer_call` and `decline_call`) takes an optional `on_failure`: the step that follows when the action cannot be completed (the agent, member, tag or field no longer exists, the channel did not deliver the message, or the failure outlasted the retries), or `null` to end the run failed. Without `on_failure`, a failing action is retried and, out of attempts, the run ends failed. A run that ends failed hands the chat back to whoever attends it: if the AI attends it and the contact is waiting for a reply, the AI answers.
 
 ### Decision
 

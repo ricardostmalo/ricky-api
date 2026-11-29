@@ -3391,16 +3391,16 @@ class ResolutionsReport(TypedDict):
 
 class AppointmentState(TypedDict):
     """
-    An appointment state of the Odoo installation, one of those a reminder workflow can remind.
+    An appointment state of the connected appointment source, one of those a reminder workflow can remind.
     """
 
     value: str
     """
-    State as Odoo stores it.
+    State as the source stores it.
     """
     label: str
     """
-    State as Odoo shows it.
+    State as the source shows it.
     """
 
 
@@ -3422,23 +3422,23 @@ class ReminderPreviewReminderDelivery(TypedDict):
 class ReminderPreviewReminder(TypedDict):
     appointment_id: str
     """
-    Appointment ID in Odoo.
+    Appointment ID in the source.
     """
     appointment_state: str
     """
-    Appointment state in Odoo.
+    Appointment state in the source.
     """
     customer_first_name: Optional[str]
     """
-    Customer first name in Odoo.
+    Customer first name in the source.
     """
     phone: Optional[str]
     """
-    Phone in Odoo.
+    Phone in the source.
     """
     branch_name: Optional[str]
     """
-    Branch in Odoo.
+    Branch in the source.
     """
     starts_at: str
     """
@@ -3446,7 +3446,7 @@ class ReminderPreviewReminder(TypedDict):
     """
     excluded_because: Optional[Literal["state", "name", "branch", "phone"]]
     """
-    Why it is not sent: its Odoo state is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent.
+    Why it is not sent: its state in the source is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent.
     """
     message: str
     """
@@ -3460,7 +3460,7 @@ class ReminderPreviewReminder(TypedDict):
 
 class ReminderPreview(TypedDict):
     """
-    The Odoo appointments a reminder workflow would message on a coming day.
+    The appointments a reminder workflow would message on a coming day.
     """
 
     date: str
@@ -3473,30 +3473,30 @@ class ReminderPreview(TypedDict):
     """
     checked_at: str
     """
-    When Ricky read the appointments from Odoo.
+    When Ricky read the appointments from the source.
     """
     appointment_states: List[AppointmentState]
     """
-    Every appointment state the Odoo installation has.
+    Every appointment state the source has.
     """
     reminders: List[ReminderPreviewReminder]
     """
-    Each appointment of that day in Odoo, in start order.
+    Each appointment of that day in the source, in start order.
     """
 
 
 class ReminderHistoryReminder(TypedDict):
     customer_first_name: Optional[str]
     """
-    Customer first name in Odoo.
+    Customer first name in the source.
     """
     phone: Optional[str]
     """
-    Phone in Odoo.
+    Phone in the source.
     """
     branch_name: Optional[str]
     """
-    Branch in Odoo.
+    Branch in the source.
     """
     starts_at: Optional[str]
     """
@@ -3504,7 +3504,7 @@ class ReminderHistoryReminder(TypedDict):
     """
     excluded_because: Optional[Literal["state", "name", "branch", "phone"]]
     """
-    Why it is not sent: its Odoo state is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent.
+    Why it is not sent: its state in the source is not one the workflow reminds (`state`), or it has no customer name (`name`), branch (`branch`) or valid phone (`phone`); null when it is sent.
     """
     message: Optional[str]
     """
@@ -3543,7 +3543,7 @@ class ReminderHistory(TypedDict):
     """
     evaluations_recorded: int
     """
-    Times the workflow checked Odoo that day; 0 for days before Ricky recorded them.
+    Times the workflow checked its source that day; 0 for days before Ricky recorded them.
     """
     reminders: List[ReminderHistoryReminder]
     """
@@ -3933,16 +3933,34 @@ class WorkflowDefinitionFlowSteps1TemplateParameters(TypedDict):
 
 class WorkflowDefinitionFlowSteps1Template(TypedDict):
     channel_id: str
+    """
+    WhatsApp channel it sends from. See `GET /channels`.
+    """
     template_id: str
+    """
+    Template ID at Meta.
+    """
     template_name: str
+    """
+    Template name.
+    """
     language: str
-    parameters: Dict[str, Union[str, WorkflowDefinitionFlowSteps1TemplateParameters]]
+    """
+    Template language code.
+    """
+    parameters: Dict[str, Union[Literal["appointment_start", "branch_name", "customer_first_name"], WorkflowDefinitionFlowSteps1TemplateParameters]]
+    """
+    Value each template variable takes: a contact datum or a fixed `text`.
+    """
     has_header_image: bool
+    """
+    Whether an image is stored for the header.
+    """
 
 
 class WorkflowDefinitionFlowSteps1(TypedDict):
     """
-    Readable in the complete workflow. Creating or replacing a complete definition through the legacy workflow route rejects this template step.
+    Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`.
     """
 
     id: str
@@ -3955,6 +3973,10 @@ class WorkflowDefinitionFlowSteps1(TypedDict):
     """
     kind: Literal["send_whatsapp_template"]
     template: WorkflowDefinitionFlowSteps1Template
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class WorkflowDefinitionFlowSteps2Choice(TypedDict):
@@ -4010,6 +4032,10 @@ class WorkflowDefinitionFlowSteps2(TypedDict):
     """
     Step to run when the answer matches no option.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class WorkflowDefinitionFlowSteps4(TypedDict):
@@ -4054,6 +4080,10 @@ class WorkflowDefinitionFlowSteps5(TypedDict):
     """
     Members who take new conversations in turn, when there are two or more.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class WorkflowDefinitionFlowSteps6(TypedDict):
@@ -4074,6 +4104,10 @@ class WorkflowDefinitionFlowSteps6(TypedDict):
     """
     AI agent that answers the conversation.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class WorkflowDefinitionFlowSteps7(TypedDict):
@@ -4090,6 +4124,10 @@ class WorkflowDefinitionFlowSteps7(TypedDict):
     Step to run next; null ends the flow.
     """
     kind: Literal["close_conversation"]
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class WorkflowDefinitionFlowSteps8(TypedDict):
@@ -4166,6 +4204,10 @@ class WorkflowDefinitionFlowSteps11(TypedDict):
     """
     Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class WorkflowDefinitionFlowSteps12(TypedDict):
@@ -4182,6 +4224,10 @@ class WorkflowDefinitionFlowSteps12(TypedDict):
     Step to run next; null ends the flow.
     """
     kind: Literal["turn_off_ai"]
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class WorkflowDefinition1Trigger(TypedDict):
@@ -4198,54 +4244,25 @@ class WorkflowDefinition1Trigger(TypedDict):
 
 class WorkflowDefinition1Source(TypedDict):
     """
-    Who it messages: Odoo or GesDen appointments, or birthdays from Odoo or GesDen.
+    Who it messages: the recipients its connected source lists for the day, with that source’s settings.
     """
 
-    kind: Literal["odoo_appointments"]
-    days_ahead: int
+    kind: str
     """
-    Days before the appointment it reminds.
+    The connected source the recipients come from, as the workflow catalog names it: a source of appointments or of birthdays.
     """
-    appointment_states: Optional[List[str]]
+    days_ahead: NotRequired[int]
     """
-    Odoo appointment states it reminds; null for every state.
+    Appointment sources: days before the appointment it reminds.
     """
-
-
-class WorkflowDefinition1Source1(TypedDict):
+    appointment_states: NotRequired[Optional[List[str]]]
     """
-    Who it messages: Odoo or GesDen appointments, or birthdays from Odoo or GesDen.
+    Appointment sources: the states it reminds, as the source stores them; null for every state.
     """
-
-    kind: Literal["gesden_appointments"]
-    days_ahead: int
+    requested_by: NotRequired[Optional[str]]
     """
-    Days before the appointment it reminds.
+    Sources that record who requested an appointment: the requester an appointment must carry to be reminded, compared trimmed and case-insensitive; null reminds every appointment of the day.
     """
-    appointment_states: List[str]
-    """
-    GesDen appointment states it reminds, by their GesDen id.
-    """
-    requested_by: Optional[str]
-    """
-    GesDen "Solicitante" an appointment must carry to be reminded, compared trimmed and case-insensitive; null reminds every appointment of the day.
-    """
-
-
-class WorkflowDefinition1Source2(TypedDict):
-    """
-    Who it messages: Odoo or GesDen appointments, or birthdays from Odoo or GesDen.
-    """
-
-    kind: Literal["odoo_birthdays"]
-
-
-class WorkflowDefinition1Source3(TypedDict):
-    """
-    Who it messages: Odoo or GesDen appointments, or birthdays from Odoo or GesDen.
-    """
-
-    kind: Literal["gesden_birthdays"]
 
 
 class WorkflowDefinition1Template(TypedDict):
@@ -4277,13 +4294,13 @@ class WorkflowDefinition1Template(TypedDict):
 
 class WorkflowDefinition1(TypedDict):
     """
-    Sends a WhatsApp template every day from Odoo or GesDen. Created and edited in Ricky; the API reads, activates, pauses and deletes it.
+    Sends a WhatsApp template every day to the recipients of a connected source. Created and edited in Ricky; the API reads, activates, pauses and deletes it.
     """
 
     trigger: WorkflowDefinition1Trigger
-    source: Union[WorkflowDefinition1Source, WorkflowDefinition1Source1, WorkflowDefinition1Source2, WorkflowDefinition1Source3]
+    source: WorkflowDefinition1Source
     """
-    Who it messages: Odoo or GesDen appointments, or birthdays from Odoo or GesDen.
+    Who it messages: the recipients its connected source lists for the day, with that source’s settings.
     """
     close_after_send: NotRequired[bool]
     """
@@ -4734,6 +4751,27 @@ class WorkflowV2DraftConditionWorkflowV2DraftCondition15(TypedDict, closed=True)
     field_type: NotRequired[Literal["text", "long_text", "number", "date", "boolean", "select", "multi_select"]]
 
 
+class WorkflowV2DraftConditionWorkflowV2DraftCondition16(TypedDict, closed=True):
+    kind: Literal["compare"]
+    field: Literal["lead_status"]
+    operator: NotRequired[Literal["is", "is_not"]]
+    values: NotRequired[List[Literal["new", "open", "in_progress", "attempted", "connected", "unqualified", "bad_timing"]]]
+
+
+class WorkflowV2DraftConditionWorkflowV2DraftCondition17(TypedDict, closed=True):
+    kind: Literal["compare"]
+    field: Literal["conversation_origin"]
+    operator: NotRequired[Literal["is", "is_not"]]
+    values: NotRequired[List[Literal["ad", "no_ad"]]]
+
+
+class WorkflowV2DraftConditionWorkflowV2DraftCondition18(TypedDict, closed=True):
+    kind: Literal["compare"]
+    field: Literal["last_contact_message"]
+    operator: NotRequired[Literal["older_than", "newer_than"]]
+    seconds: NotRequired[float]
+
+
 class WorkflowDraftConditionWorkflowDraftCondition1(TypedDict, closed=True):
     kind: Literal["compare"]
     field: Literal["ai"]
@@ -5022,6 +5060,11 @@ class WorkflowDraftDocumentWorkflowDraftDocument1Triggers13(TypedDict, closed=Tr
     config: Dict[str, Any]
 
 
+class WorkflowDraftDocumentWorkflowDraftDocument1Triggers14(TypedDict, closed=True):
+    kind: Literal["call_ended"]
+    config: Dict[str, Any]
+
+
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps(TypedDict, closed=True):
     id: str
     kind: Literal["end"]
@@ -5061,6 +5104,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps2Template(TypedDict, c
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps2(TypedDict, closed=True):
     template: NotRequired[WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps2Template]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["send_whatsapp_template"]
     next: NotRequired[Optional[str]]
@@ -5079,6 +5123,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps3(TypedDict, closed=Tr
     timeout_seconds: NotRequired[float]
     on_invalid: NotRequired[Optional[str]]
     on_timeout: NotRequired[Optional[str]]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["ask_question"]
     next: NotRequired[Optional[str]]
@@ -5094,6 +5139,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps5(TypedDict, closed=Tr
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps6(TypedDict, closed=True):
     user_id: NotRequired[str]
     user_ids: NotRequired[List[str]]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["assign_user"]
     next: NotRequired[Optional[str]]
@@ -5101,6 +5147,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps6(TypedDict, closed=Tr
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps7(TypedDict, closed=True):
     agent_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["assign_agent"]
     next: NotRequired[Optional[str]]
@@ -5108,6 +5155,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps7(TypedDict, closed=Tr
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps8(TypedDict, closed=True):
     only_if_opened_by_send: NotRequired[bool]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["close_conversation"]
     next: NotRequired[Optional[str]]
@@ -5115,12 +5163,14 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps8(TypedDict, closed=Tr
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps9(TypedDict, closed=True):
     agent_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["turn_on_ai"]
     next: NotRequired[Optional[str]]
 
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps10(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["turn_off_ai"]
     next: NotRequired[Optional[str]]
@@ -5142,6 +5192,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps12(TypedDict, closed=T
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps13(TypedDict, closed=True):
     tag_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["add_contact_tag"]
     next: NotRequired[Optional[str]]
@@ -5149,6 +5200,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps13(TypedDict, closed=T
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps14(TypedDict, closed=True):
     tag_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["remove_contact_tag"]
     next: NotRequired[Optional[str]]
@@ -5166,12 +5218,14 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps15Change1(TypedDict, c
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps15(TypedDict, closed=True):
     field_definition_id: NotRequired[str]
     change: NotRequired[Union[WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps15Change, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps15Change1]]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["set_contact_field"]
     next: NotRequired[Optional[str]]
 
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps16(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["clear_assignee"]
     next: NotRequired[Optional[str]]
@@ -5179,6 +5233,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps16(TypedDict, closed=T
 
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps17(TypedDict, closed=True):
     text: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["add_internal_note"]
     next: NotRequired[Optional[str]]
@@ -5211,6 +5266,22 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps18(TypedDict, closed=T
     on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["send_http_request"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps19(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["reopen_conversation"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps20(TypedDict, closed=True):
+    file_id: NotRequired[str]
+    caption: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_file"]
     next: NotRequired[Optional[str]]
 
 
@@ -5328,7 +5399,7 @@ class WorkflowRunCoverage(TypedDict):
 
 
 class WorkflowEffectSummary(TypedDict):
-    status: NotRequired[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent"]]
+    status: NotRequired[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent", "reopened", "file_unavailable", "step_failed"]]
     """
     Observed effect result. Absent when the visit did not record it.
     """
@@ -5358,7 +5429,7 @@ class WorkflowRunLastStep(TypedDict):
 class WorkflowRunBatchMemberResult(TypedDict):
     step_id: Optional[str]
     kind: Optional[str]
-    effect_status: Optional[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent"]]
+    effect_status: Optional[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent", "reopened", "file_unavailable", "step_failed"]]
     run_status: Literal["queued", "running", "waiting", "retrying", "completed", "skipped", "failed", "cancelled"]
     provider_receipt: NotRequired[Optional[Literal["accepted", "delivered", "read", "failed"]]]
     """
@@ -7080,6 +7151,10 @@ class CreateWorkflowDefinitionFlowSteps1(TypedDict, closed=True):
     """
     Step to run when the answer matches no option.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class CreateWorkflowDefinitionFlowSteps3(TypedDict, closed=True):
@@ -7160,6 +7235,10 @@ class CreateWorkflowDefinitionFlowSteps5(TypedDict, closed=True):
     """
     Members who take new conversations in turn, when there are two or more.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class CreateWorkflowDefinitionFlowSteps6(TypedDict, closed=True):
@@ -7180,6 +7259,10 @@ class CreateWorkflowDefinitionFlowSteps6(TypedDict, closed=True):
     """
     AI agent that answers the conversation.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class CreateWorkflowDefinitionFlowSteps7(TypedDict, closed=True):
@@ -7196,6 +7279,10 @@ class CreateWorkflowDefinitionFlowSteps7(TypedDict, closed=True):
     Step to run next; null ends the flow.
     """
     kind: Literal["close_conversation"]
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class CreateWorkflowDefinitionFlowSteps8(TypedDict, closed=True):
@@ -7272,6 +7359,10 @@ class CreateWorkflowDefinitionFlowSteps11(TypedDict, closed=True):
     """
     Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class CreateWorkflowDefinitionFlowSteps12(TypedDict, closed=True):
@@ -7288,6 +7379,89 @@ class CreateWorkflowDefinitionFlowSteps12(TypedDict, closed=True):
     Step to run next; null ends the flow.
     """
     kind: Literal["turn_off_ai"]
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
+
+
+class CreateWorkflowDefinitionFlowSteps13TemplateParameters(TypedDict):
+    text: str
+
+
+class CreateWorkflowDefinitionFlowSteps13TemplateHeaderMedia(TypedDict, closed=True):
+    """
+    The header image, when the template has one.
+    """
+
+    attachment_id: str
+    """
+    A header file of this organization, as a workflow version names it.
+    """
+    file_name: str
+    """
+    File name.
+    """
+    mime_type: str
+    """
+    Media type of the file.
+    """
+    size: int
+    """
+    Size in bytes.
+    """
+
+
+class CreateWorkflowDefinitionFlowSteps13Template(TypedDict, closed=True):
+    channel_id: str
+    """
+    WhatsApp channel it sends from. See `GET /channels`.
+    """
+    template_id: str
+    """
+    Template ID at Meta.
+    """
+    template_name: str
+    """
+    Template name.
+    """
+    language: str
+    """
+    Template language code.
+    """
+    parameters: Dict[str, Union[Literal["customer_first_name"], CreateWorkflowDefinitionFlowSteps13TemplateParameters]]
+    """
+    Value each template variable takes: a contact datum or a fixed `text`.
+    """
+    has_header_image: NotRequired[bool]
+    """
+    `true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.
+    """
+    header_media: NotRequired[CreateWorkflowDefinitionFlowSteps13TemplateHeaderMedia]
+    """
+    The header image, when the template has one.
+    """
+
+
+class CreateWorkflowDefinitionFlowSteps13(TypedDict, closed=True):
+    """
+    Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`.
+    """
+
+    id: str
+    """
+    Step ID: letters, digits, `_` or `-`, up to 64.
+    """
+    next: Optional[str]
+    """
+    Step to run next; null ends the flow.
+    """
+    kind: Literal["send_whatsapp_template"]
+    template: CreateWorkflowDefinitionFlowSteps13Template
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class UpdateWorkflowDefinitionCondition(TypedDict, closed=True):
@@ -7485,6 +7659,10 @@ class UpdateWorkflowDefinitionFlowSteps1(TypedDict, closed=True):
     """
     Step to run when the answer matches no option.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class UpdateWorkflowDefinitionFlowSteps3(TypedDict, closed=True):
@@ -7565,6 +7743,10 @@ class UpdateWorkflowDefinitionFlowSteps5(TypedDict, closed=True):
     """
     Members who take new conversations in turn, when there are two or more.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class UpdateWorkflowDefinitionFlowSteps6(TypedDict, closed=True):
@@ -7585,6 +7767,10 @@ class UpdateWorkflowDefinitionFlowSteps6(TypedDict, closed=True):
     """
     AI agent that answers the conversation.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class UpdateWorkflowDefinitionFlowSteps7(TypedDict, closed=True):
@@ -7601,6 +7787,10 @@ class UpdateWorkflowDefinitionFlowSteps7(TypedDict, closed=True):
     Step to run next; null ends the flow.
     """
     kind: Literal["close_conversation"]
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class UpdateWorkflowDefinitionFlowSteps8(TypedDict, closed=True):
@@ -7677,6 +7867,10 @@ class UpdateWorkflowDefinitionFlowSteps11(TypedDict, closed=True):
     """
     Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
     """
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class UpdateWorkflowDefinitionFlowSteps12(TypedDict, closed=True):
@@ -7693,6 +7887,89 @@ class UpdateWorkflowDefinitionFlowSteps12(TypedDict, closed=True):
     Step to run next; null ends the flow.
     """
     kind: Literal["turn_off_ai"]
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
+
+
+class UpdateWorkflowDefinitionFlowSteps13TemplateParameters(TypedDict):
+    text: str
+
+
+class UpdateWorkflowDefinitionFlowSteps13TemplateHeaderMedia(TypedDict, closed=True):
+    """
+    The header image, when the template has one.
+    """
+
+    attachment_id: str
+    """
+    A header file of this organization, as a workflow version names it.
+    """
+    file_name: str
+    """
+    File name.
+    """
+    mime_type: str
+    """
+    Media type of the file.
+    """
+    size: int
+    """
+    Size in bytes.
+    """
+
+
+class UpdateWorkflowDefinitionFlowSteps13Template(TypedDict, closed=True):
+    channel_id: str
+    """
+    WhatsApp channel it sends from. See `GET /channels`.
+    """
+    template_id: str
+    """
+    Template ID at Meta.
+    """
+    template_name: str
+    """
+    Template name.
+    """
+    language: str
+    """
+    Template language code.
+    """
+    parameters: Dict[str, Union[Literal["customer_first_name"], UpdateWorkflowDefinitionFlowSteps13TemplateParameters]]
+    """
+    Value each template variable takes: a contact datum or a fixed `text`.
+    """
+    has_header_image: NotRequired[bool]
+    """
+    `true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.
+    """
+    header_media: NotRequired[UpdateWorkflowDefinitionFlowSteps13TemplateHeaderMedia]
+    """
+    The header image, when the template has one.
+    """
+
+
+class UpdateWorkflowDefinitionFlowSteps13(TypedDict, closed=True):
+    """
+    Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`.
+    """
+
+    id: str
+    """
+    Step ID: letters, digits, `_` or `-`, up to 64.
+    """
+    next: Optional[str]
+    """
+    Step to run next; null ends the flow.
+    """
+    kind: Literal["send_whatsapp_template"]
+    template: UpdateWorkflowDefinitionFlowSteps13Template
+    on_failure: NotRequired[Optional[str]]
+    """
+    Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
 
 
 class CreateTemplateMediaUpload(TypedDict, closed=True):
@@ -8412,6 +8689,27 @@ class WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput15(TypedDict, cl
     field_type: NotRequired[Literal["text", "long_text", "number", "date", "boolean", "select", "multi_select"]]
 
 
+class WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput16(TypedDict, closed=True):
+    kind: Literal["compare"]
+    field: Literal["lead_status"]
+    operator: NotRequired[Literal["is", "is_not"]]
+    values: NotRequired[List[Literal["new", "open", "in_progress", "attempted", "connected", "unqualified", "bad_timing"]]]
+
+
+class WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput17(TypedDict, closed=True):
+    kind: Literal["compare"]
+    field: Literal["conversation_origin"]
+    operator: NotRequired[Literal["is", "is_not"]]
+    values: NotRequired[List[Literal["ad", "no_ad"]]]
+
+
+class WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput18(TypedDict, closed=True):
+    kind: Literal["compare"]
+    field: Literal["last_contact_message"]
+    operator: NotRequired[Literal["older_than", "newer_than"]]
+    seconds: NotRequired[float]
+
+
 class WorkflowDraftConditionInputWorkflowDraftConditionInput1(TypedDict, closed=True):
     kind: Literal["compare"]
     field: Literal["ai"]
@@ -8700,6 +8998,11 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers13(TypedDict,
     config: Dict[str, Any]
 
 
+class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers14(TypedDict, closed=True):
+    kind: Literal["call_ended"]
+    config: Dict[str, Any]
+
+
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps(TypedDict, closed=True):
     id: str
     kind: Literal["end"]
@@ -8739,6 +9042,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps2Template(Ty
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps2(TypedDict, closed=True):
     template: NotRequired[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps2Template]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["send_whatsapp_template"]
     next: NotRequired[Optional[str]]
@@ -8757,6 +9061,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps3(TypedDict,
     timeout_seconds: NotRequired[float]
     on_invalid: NotRequired[Optional[str]]
     on_timeout: NotRequired[Optional[str]]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["ask_question"]
     next: NotRequired[Optional[str]]
@@ -8772,6 +9077,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps5(TypedDict,
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps6(TypedDict, closed=True):
     user_id: NotRequired[str]
     user_ids: NotRequired[List[str]]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["assign_user"]
     next: NotRequired[Optional[str]]
@@ -8779,6 +9085,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps6(TypedDict,
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps7(TypedDict, closed=True):
     agent_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["assign_agent"]
     next: NotRequired[Optional[str]]
@@ -8786,6 +9093,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps7(TypedDict,
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps8(TypedDict, closed=True):
     only_if_opened_by_send: NotRequired[bool]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["close_conversation"]
     next: NotRequired[Optional[str]]
@@ -8793,12 +9101,14 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps8(TypedDict,
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps9(TypedDict, closed=True):
     agent_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["turn_on_ai"]
     next: NotRequired[Optional[str]]
 
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps10(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["turn_off_ai"]
     next: NotRequired[Optional[str]]
@@ -8820,6 +9130,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps12(TypedDict
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps13(TypedDict, closed=True):
     tag_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["add_contact_tag"]
     next: NotRequired[Optional[str]]
@@ -8827,6 +9138,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps13(TypedDict
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps14(TypedDict, closed=True):
     tag_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["remove_contact_tag"]
     next: NotRequired[Optional[str]]
@@ -8844,12 +9156,14 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps15Change1(Ty
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps15(TypedDict, closed=True):
     field_definition_id: NotRequired[str]
     change: NotRequired[Union[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps15Change, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps15Change1]]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["set_contact_field"]
     next: NotRequired[Optional[str]]
 
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps16(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["clear_assignee"]
     next: NotRequired[Optional[str]]
@@ -8857,6 +9171,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps16(TypedDict
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps17(TypedDict, closed=True):
     text: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["add_internal_note"]
     next: NotRequired[Optional[str]]
@@ -8889,6 +9204,22 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps18(TypedDict
     on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["send_http_request"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps19(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["reopen_conversation"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps20(TypedDict, closed=True):
+    file_id: NotRequired[str]
+    caption: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_file"]
     next: NotRequired[Optional[str]]
 
 
@@ -9064,6 +9395,9 @@ WorkflowV2DraftCondition: TypeAlias = Union[
     WorkflowV2DraftConditionWorkflowV2DraftCondition13,
     WorkflowV2DraftConditionWorkflowV2DraftCondition14,
     WorkflowV2DraftConditionWorkflowV2DraftCondition15,
+    WorkflowV2DraftConditionWorkflowV2DraftCondition16,
+    WorkflowV2DraftConditionWorkflowV2DraftCondition17,
+    WorkflowV2DraftConditionWorkflowV2DraftCondition18,
 ]
 
 
@@ -9160,14 +9494,18 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps4(TypedDict, closed=Tr
 
 class WorkflowDraftDocumentWorkflowDraftDocument1Flow(TypedDict, closed=True):
     entry: NotRequired[str]
-    steps: NotRequired[List[Union[WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps1, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps2, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps3, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps4, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps5, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps6, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps7, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps8, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps9, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps10, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps11, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps12, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps13, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps14, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps15, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps16, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps17, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps18]]]
+    steps: NotRequired[List[Union[WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps1, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps2, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps3, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps4, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps5, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps6, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps7, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps8, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps9, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps10, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps11, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps12, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps13, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps14, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps15, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps16, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps17, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps18, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps19, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps20]]]
 
 
 class WorkflowDraftDocumentWorkflowDraftDocument1(TypedDict, closed=True):
     format: Literal[2]
-    triggers: List[Union[WorkflowDraftDocumentWorkflowDraftDocument1Triggers, WorkflowDraftDocumentWorkflowDraftDocument1Triggers1, WorkflowDraftDocumentWorkflowDraftDocument1Triggers2, WorkflowDraftDocumentWorkflowDraftDocument1Triggers3, WorkflowDraftDocumentWorkflowDraftDocument1Triggers4, WorkflowDraftDocumentWorkflowDraftDocument1Triggers5, WorkflowDraftDocumentWorkflowDraftDocument1Triggers6, WorkflowDraftDocumentWorkflowDraftDocument1Triggers7, WorkflowDraftDocumentWorkflowDraftDocument1Triggers8, WorkflowDraftDocumentWorkflowDraftDocument1Triggers9, WorkflowDraftDocumentWorkflowDraftDocument1Triggers10, WorkflowDraftDocumentWorkflowDraftDocument1Triggers11, WorkflowDraftDocumentWorkflowDraftDocument1Triggers12, WorkflowDraftDocumentWorkflowDraftDocument1Triggers13]]
+    triggers: List[Union[WorkflowDraftDocumentWorkflowDraftDocument1Triggers, WorkflowDraftDocumentWorkflowDraftDocument1Triggers1, WorkflowDraftDocumentWorkflowDraftDocument1Triggers2, WorkflowDraftDocumentWorkflowDraftDocument1Triggers3, WorkflowDraftDocumentWorkflowDraftDocument1Triggers4, WorkflowDraftDocumentWorkflowDraftDocument1Triggers5, WorkflowDraftDocumentWorkflowDraftDocument1Triggers6, WorkflowDraftDocumentWorkflowDraftDocument1Triggers7, WorkflowDraftDocumentWorkflowDraftDocument1Triggers8, WorkflowDraftDocumentWorkflowDraftDocument1Triggers9, WorkflowDraftDocumentWorkflowDraftDocument1Triggers10, WorkflowDraftDocumentWorkflowDraftDocument1Triggers11, WorkflowDraftDocumentWorkflowDraftDocument1Triggers12, WorkflowDraftDocumentWorkflowDraftDocument1Triggers13, WorkflowDraftDocumentWorkflowDraftDocument1Triggers14]]
     condition: NotRequired[Optional[WorkflowV2DraftCondition]]
     flow: NotRequired[WorkflowDraftDocumentWorkflowDraftDocument1Flow]
+    exit_conditions: NotRequired[List[Literal["contact_wrote", "person_wrote", "conversation_closed", "conversation_reassigned"]]]
+    """
+    What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
+    """
 
 
 WorkflowDraftDocument: TypeAlias = Union[
@@ -9283,7 +9621,7 @@ class CreateWorkflowDefinitionFlow(TypedDict, closed=True):
     """
     ID of the first step.
     """
-    steps: List[Union[CreateWorkflowDefinitionFlowSteps, CreateWorkflowDefinitionFlowSteps1, CreateWorkflowDefinitionFlowSteps2, CreateWorkflowDefinitionFlowSteps3, CreateWorkflowDefinitionFlowSteps4, CreateWorkflowDefinitionFlowSteps5, CreateWorkflowDefinitionFlowSteps6, CreateWorkflowDefinitionFlowSteps7, CreateWorkflowDefinitionFlowSteps8, CreateWorkflowDefinitionFlowSteps9, CreateWorkflowDefinitionFlowSteps10, CreateWorkflowDefinitionFlowSteps11, CreateWorkflowDefinitionFlowSteps12]]
+    steps: List[Union[CreateWorkflowDefinitionFlowSteps, CreateWorkflowDefinitionFlowSteps1, CreateWorkflowDefinitionFlowSteps2, CreateWorkflowDefinitionFlowSteps3, CreateWorkflowDefinitionFlowSteps4, CreateWorkflowDefinitionFlowSteps5, CreateWorkflowDefinitionFlowSteps6, CreateWorkflowDefinitionFlowSteps7, CreateWorkflowDefinitionFlowSteps8, CreateWorkflowDefinitionFlowSteps9, CreateWorkflowDefinitionFlowSteps10, CreateWorkflowDefinitionFlowSteps11, CreateWorkflowDefinitionFlowSteps12, CreateWorkflowDefinitionFlowSteps13]]
 
 
 class CreateWorkflowDefinition(TypedDict, closed=True):
@@ -9393,7 +9731,7 @@ class UpdateWorkflowDefinitionFlow(TypedDict, closed=True):
     """
     ID of the first step.
     """
-    steps: List[Union[UpdateWorkflowDefinitionFlowSteps, UpdateWorkflowDefinitionFlowSteps1, UpdateWorkflowDefinitionFlowSteps2, UpdateWorkflowDefinitionFlowSteps3, UpdateWorkflowDefinitionFlowSteps4, UpdateWorkflowDefinitionFlowSteps5, UpdateWorkflowDefinitionFlowSteps6, UpdateWorkflowDefinitionFlowSteps7, UpdateWorkflowDefinitionFlowSteps8, UpdateWorkflowDefinitionFlowSteps9, UpdateWorkflowDefinitionFlowSteps10, UpdateWorkflowDefinitionFlowSteps11, UpdateWorkflowDefinitionFlowSteps12]]
+    steps: List[Union[UpdateWorkflowDefinitionFlowSteps, UpdateWorkflowDefinitionFlowSteps1, UpdateWorkflowDefinitionFlowSteps2, UpdateWorkflowDefinitionFlowSteps3, UpdateWorkflowDefinitionFlowSteps4, UpdateWorkflowDefinitionFlowSteps5, UpdateWorkflowDefinitionFlowSteps6, UpdateWorkflowDefinitionFlowSteps7, UpdateWorkflowDefinitionFlowSteps8, UpdateWorkflowDefinitionFlowSteps9, UpdateWorkflowDefinitionFlowSteps10, UpdateWorkflowDefinitionFlowSteps11, UpdateWorkflowDefinitionFlowSteps12, UpdateWorkflowDefinitionFlowSteps13]]
 
 
 class UpdateWorkflowDefinition(TypedDict, closed=True):
@@ -9482,6 +9820,9 @@ WorkflowV2DraftConditionInput: TypeAlias = Union[
     WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput13,
     WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput14,
     WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput15,
+    WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput16,
+    WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput17,
+    WorkflowV2DraftConditionInputWorkflowV2DraftConditionInput18,
 ]
 
 
@@ -9578,14 +9919,18 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps4(TypedDict,
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Flow(TypedDict, closed=True):
     entry: NotRequired[str]
-    steps: NotRequired[List[Union[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps1, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps2, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps3, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps4, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps5, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps6, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps7, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps8, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps9, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps10, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps11, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps12, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps13, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps14, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps15, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps16, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps17, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps18]]]
+    steps: NotRequired[List[Union[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps1, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps2, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps3, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps4, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps5, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps6, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps7, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps8, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps9, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps10, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps11, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps12, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps13, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps14, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps15, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps16, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps17, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps18, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps19, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps20]]]
 
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1(TypedDict, closed=True):
     format: Literal[2]
-    triggers: List[Union[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers1, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers2, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers3, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers4, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers5, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers6, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers7, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers8, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers9, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers10, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers11, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers12, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers13]]
+    triggers: List[Union[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers1, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers2, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers3, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers4, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers5, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers6, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers7, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers8, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers9, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers10, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers11, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers12, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers13, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers14]]
     condition: NotRequired[Optional[WorkflowV2DraftConditionInput]]
     flow: NotRequired[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Flow]
+    exit_conditions: NotRequired[List[Literal["contact_wrote", "person_wrote", "conversation_closed", "conversation_reassigned"]]]
+    """
+    What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
+    """
 
 
 WorkflowDraftDocumentInput: TypeAlias = Union[

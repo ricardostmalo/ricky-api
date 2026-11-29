@@ -167,7 +167,7 @@ Si algo falla, la respuesta es `400 invalid_input` con `param: "definition"` y e
 
 | `kind`               | Hace                                                                                                                                      | Campos                                                                         |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `send_message`       | Envía un texto. Con `on_failure`, revisa la ventana de respuesta y espera a que el canal lo acepte.                                       | `text`, `on_failure`                                                           |
+| `send_message`       | Envía un texto: revisa la ventana de respuesta y espera a que el canal lo acepte antes de seguir en `next`.                               | `text`, `on_failure`                                                           |
 | `ask_question`       | Pregunta y espera la respuesta. Con `choices`, muestra botones u opciones.                                                                | `text`, `answer_key`, `choices`, `timeout_seconds`, `on_timeout`, `on_invalid` |
 | `decision`           | Revisa sus ramas en orden y sigue por la primera cuya condición se cumple. Si ninguna se cumple, sigue a `next`.                          | `branches`, `next` ([abajo](#decisión))                                        |
 | `wait`               | Espera antes del paso siguiente, hasta 7 días.                                                                                            | `seconds`                                                                      |
@@ -184,7 +184,9 @@ Un workflow `call_received` necesita en su `condition` una comparación `channel
 
 Un workflow `schedule` o `conversation_assigned` admite solo `turn_on_ai`, `turn_off_ai`, `decision` y `end`.
 
-Los mensajes de un workflow son texto libre. Por eso solo llegan dentro de la ventana de respuesta del canal; en WhatsApp, 24 horas desde el último mensaje del contacto.
+Los mensajes de un workflow son texto libre. Por eso solo llegan dentro de la ventana de respuesta del canal; en WhatsApp, 24 horas desde el último mensaje del contacto. Fuera de ella, `send_message` no envía y la ejecución termina fallida.
+
+Toda acción que puede fallar (todas menos `decision`, `wait`, `end`, `answer_call` y `decline_call`) acepta `on_failure` opcional: el paso que sigue si la acción no se puede completar (el agente, la persona, la etiqueta o el campo ya no existen, el canal no entregó el mensaje, o el fallo sigue tras los reintentos), o `null` para terminar la ejecución fallida. Sin `on_failure`, una acción que falla se reintenta y, sin más intentos, la ejecución termina fallida. Una ejecución que termina fallida devuelve el chat a quien lo atiende: si la IA lo atiende y el contacto espera respuesta, la IA contesta.
 
 ### Decisión
 

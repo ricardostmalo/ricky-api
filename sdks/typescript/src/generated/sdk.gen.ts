@@ -972,7 +972,7 @@ export class RickyApi extends HeyApiClient {
     /**
      * Preview appointment reminders
      *
-     * Reads the Odoo appointments an appointment-reminder workflow would message on `date` and says, for each, whether it would be sent and with what text. Sends nothing. Only for workflows with `source.kind` `odoo_appointments`, in an organization with Odoo connected; past days are in the history.
+     * Reads, live from its source, the appointments an appointment-reminder workflow would message on `date` and says, for each, whether it would be sent and with what text. Sends nothing. Only for appointment sources that can be read live; past days are in the history.
      *
      * Scope: `workflows:read`.
      */
@@ -988,7 +988,7 @@ export class RickyApi extends HeyApiClient {
     /**
      * Get appointment reminder history
      *
-     * What an appointment-reminder workflow checked in Odoo and sent on `date`, from what Ricky recorded; it does not read Odoo.
+     * What an appointment-reminder workflow checked in its source and sent on `date`, from what Ricky recorded; it does not read the source.
      *
      * Scope: `workflows:read`.
      */
@@ -1002,9 +1002,9 @@ export class RickyApi extends HeyApiClient {
     }
 
     /**
-     * List the Odoo appointment states
+     * List the appointment states of the source
      *
-     * Reads from Odoo, live, every appointment state its installation has: the values an appointment-reminder workflow’s `source.appointment_states` and the preview’s `appointment_states` take. Only for workflows with `source.kind` `odoo_appointments`, in an organization with Odoo connected.
+     * Reads from the workflow’s appointment source, live, every appointment state it has: the values an appointment-reminder workflow’s `source.appointment_states` and the preview’s `appointment_states` take. Only for appointment sources that can be read live.
      *
      * Scope: `workflows:read`.
      */
