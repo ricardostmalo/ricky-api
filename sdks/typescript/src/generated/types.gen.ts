@@ -4659,6 +4659,7 @@ export type WorkflowDraftDocument = {
         } | {
             user_id?: string;
             user_ids?: Array<string>;
+            target?: 'message_sender';
             on_failure?: string | null;
             id: string;
             kind: 'assign_user';
@@ -4909,7 +4910,7 @@ export type WorkflowEffectSummary = {
     /**
      * Observed effect result. Absent when the visit did not record it.
      */
-    status?: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent' | 'reopened' | 'file_unavailable' | 'step_failed';
+    status?: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'no_person_sender' | 'assignee_changed' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent' | 'reopened' | 'file_unavailable' | 'step_failed';
     assignee_id?: string;
     resume?: 'answer' | 'choice' | 'timeout' | 'invalid' | 'accepted' | 'elapsed' | 'failed' | 'responded';
     deadline?: string;
@@ -4966,7 +4967,7 @@ export type WorkflowRun = {
         member_results: Array<{
             step_id: string | null;
             kind: string | null;
-            effect_status: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent' | 'reopened' | 'file_unavailable' | 'step_failed' | null;
+            effect_status: 'queued' | 'already_queued' | 'added' | 'removed' | 'set' | 'cleared' | 'conversation_missing' | 'message_missing' | 'already_closed' | 'not_opened_by_send' | 'message_after_send' | 'closed' | 'unchanged' | 'changed' | 'applied' | 'already_on' | 'already_off' | 'no_person_sender' | 'assignee_changed' | 'assigned_to_agent' | 'answered' | 'declined' | 'missed' | 'failed' | 'outside_service_window' | 'sent' | 'reopened' | 'file_unavailable' | 'step_failed' | null;
             run_status: 'queued' | 'running' | 'waiting' | 'retrying' | 'completed' | 'skipped' | 'failed' | 'cancelled';
             /**
              * Current receipt from a provider correlation that names this send. Null means unknown.
@@ -8065,6 +8066,7 @@ export type WorkflowDraftDocumentInput = {
         } | {
             user_id?: string;
             user_ids?: Array<string>;
+            target?: 'message_sender';
             on_failure?: string | null;
             id: string;
             kind: 'assign_user';

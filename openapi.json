@@ -33977,6 +33977,10 @@
                                 "type": "string"
                               }
                             },
+                            "target": {
+                              "type": "string",
+                              "const": "message_sender"
+                            },
                             "on_failure": {
                               "type": [
                                 "string",
@@ -35216,6 +35220,8 @@
               "applied",
               "already_on",
               "already_off",
+              "no_person_sender",
+              "assignee_changed",
               "assigned_to_agent",
               "answered",
               "declined",
@@ -35559,6 +35565,8 @@
                                     "applied",
                                     "already_on",
                                     "already_off",
+                                    "no_person_sender",
+                                    "assignee_changed",
                                     "assigned_to_agent",
                                     "answered",
                                     "declined",
@@ -45586,6 +45594,10 @@
                               "items": {
                                 "type": "string"
                               }
+                            },
+                            "target": {
+                              "type": "string",
+                              "const": "message_sender"
                             },
                             "on_failure": {
                               "type": [

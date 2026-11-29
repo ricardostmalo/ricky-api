@@ -5162,6 +5162,7 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps5(TypedDict, closed=Tr
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps6(TypedDict, closed=True):
     user_id: NotRequired[str]
     user_ids: NotRequired[List[str]]
+    target: NotRequired[Literal["message_sender"]]
     on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["assign_user"]
@@ -5422,7 +5423,7 @@ class WorkflowRunCoverage(TypedDict):
 
 
 class WorkflowEffectSummary(TypedDict):
-    status: NotRequired[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent", "reopened", "file_unavailable", "step_failed"]]
+    status: NotRequired[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "no_person_sender", "assignee_changed", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent", "reopened", "file_unavailable", "step_failed"]]
     """
     Observed effect result. Absent when the visit did not record it.
     """
@@ -5452,7 +5453,7 @@ class WorkflowRunLastStep(TypedDict):
 class WorkflowRunBatchMemberResult(TypedDict):
     step_id: Optional[str]
     kind: Optional[str]
-    effect_status: Optional[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent", "reopened", "file_unavailable", "step_failed"]]
+    effect_status: Optional[Literal["queued", "already_queued", "added", "removed", "set", "cleared", "conversation_missing", "message_missing", "already_closed", "not_opened_by_send", "message_after_send", "closed", "unchanged", "changed", "applied", "already_on", "already_off", "no_person_sender", "assignee_changed", "assigned_to_agent", "answered", "declined", "missed", "failed", "outside_service_window", "sent", "reopened", "file_unavailable", "step_failed"]]
     run_status: Literal["queued", "running", "waiting", "retrying", "completed", "skipped", "failed", "cancelled"]
     provider_receipt: NotRequired[Optional[Literal["accepted", "delivered", "read", "failed"]]]
     """
@@ -9115,6 +9116,7 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps5(TypedDict,
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps6(TypedDict, closed=True):
     user_id: NotRequired[str]
     user_ids: NotRequired[List[str]]
+    target: NotRequired[Literal["message_sender"]]
     on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["assign_user"]
