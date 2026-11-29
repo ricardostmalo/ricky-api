@@ -3874,6 +3874,29 @@ class ConditionCondition9(TypedDict):
     """
 
 
+class WorkflowHeaderFile(TypedDict):
+    """
+    A stored header file. Send these four fields as a template step’s `header_media`; the step’s template must have a header of the same kind (image, video or document).
+    """
+
+    attachment_id: str
+    """
+    The file in a template step’s `header_media.attachment_id`.
+    """
+    file_name: str
+    """
+    Name kept for the file.
+    """
+    mime_type: str
+    """
+    Media type of the file, as Ricky stored it.
+    """
+    size: int
+    """
+    Size of the stored file in bytes.
+    """
+
+
 WorkflowDefinitionScheduleTimeWeekday: TypeAlias = int
 
 
@@ -6956,6 +6979,21 @@ class ConditionInputConditionInput9(TypedDict, closed=True):
     """
 
 
+class UploadWorkflowHeaderFile(TypedDict, closed=True):
+    """
+    A file for the header of a WhatsApp template step.
+    """
+
+    url: str
+    """
+    Public HTTPS address Ricky downloads the file from. It must not redirect or resolve to a private address. Its `Content-Type` must be a JPEG or PNG image (up to 5 MB), an MP4 or 3GP video (up to 16 MB), or a PDF or Office document (up to 100 MB), as WhatsApp accepts in a template header, and the file’s first bytes must be of that type.
+    """
+    file_name: NotRequired[str]
+    """
+    Name to keep for the file; defaults to the last part of the URL when it looks like a file name (letters, digits, `.`, `_` or `-`, and an extension), else `header`.
+    """
+
+
 class CreateWorkflowDefinitionCondition(TypedDict, closed=True):
     """
     Deprecated: read as a `time` comparison, `within` or `outside`.
@@ -7396,7 +7434,7 @@ class CreateWorkflowDefinitionFlowSteps13TemplateHeaderMedia(TypedDict, closed=T
 
     attachment_id: str
     """
-    A header file of this organization, as a workflow version names it.
+    A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it.
     """
     file_name: str
     """
@@ -7404,11 +7442,11 @@ class CreateWorkflowDefinitionFlowSteps13TemplateHeaderMedia(TypedDict, closed=T
     """
     mime_type: str
     """
-    Media type of the file.
+    Media type of the file, as Ricky stored it; another is refused.
     """
     size: int
     """
-    Size in bytes.
+    Size in bytes, as Ricky stored it; another is refused.
     """
 
 
@@ -7904,7 +7942,7 @@ class UpdateWorkflowDefinitionFlowSteps13TemplateHeaderMedia(TypedDict, closed=T
 
     attachment_id: str
     """
-    A header file of this organization, as a workflow version names it.
+    A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it.
     """
     file_name: str
     """
@@ -7912,11 +7950,11 @@ class UpdateWorkflowDefinitionFlowSteps13TemplateHeaderMedia(TypedDict, closed=T
     """
     mime_type: str
     """
-    Media type of the file.
+    Media type of the file, as Ricky stored it; another is refused.
     """
     size: int
     """
-    Size in bytes.
+    Size in bytes, as Ricky stored it; another is refused.
     """
 
 

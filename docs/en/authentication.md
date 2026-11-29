@@ -134,7 +134,7 @@ The table below is generated from the API contract: it is the exact list of oper
 | [Set the header file of a scheduled workflow](https://getricky.ai/en/docs/api/reference/workflows/upload-workflow-header-media) | `POST /workflows/{workflow_id}/header-media` | `workflows:write` |
 | [Preview appointment reminders](https://getricky.ai/en/docs/api/reference/workflows/preview-workflow-reminders) | `GET /workflows/{workflow_id}/reminders/preview` | `workflows:read` |
 | [Get appointment reminder history](https://getricky.ai/en/docs/api/reference/workflows/get-workflow-reminder-history) | `GET /workflows/{workflow_id}/reminders/history` | `workflows:read` |
-| [List the Odoo appointment states](https://getricky.ai/en/docs/api/reference/workflows/list-workflow-reminder-states) | `GET /workflows/{workflow_id}/reminders/state-options` | `workflows:read` |
+| [List the appointment states of the source](https://getricky.ai/en/docs/api/reference/workflows/list-workflow-reminder-states) | `GET /workflows/{workflow_id}/reminders/state-options` | `workflows:read` |
 | [Get the live dashboard](https://getricky.ai/en/docs/api/reference/reports/get-dashboard-report) | `GET /reports/dashboard` | `reports:read` |
 | [Get the conversations report](https://getricky.ai/en/docs/api/reference/reports/get-conversations-report) | `GET /reports/conversations` | `reports:read` |
 | [Get the messages report](https://getricky.ai/en/docs/api/reference/reports/get-messages-report) | `GET /reports/messages` | `reports:read` |

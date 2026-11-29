@@ -29,13 +29,13 @@ Un workflow de conversación tiene tres partes:
 | `conversation` | `conversation_inactive`   | Pasa `inactivity_seconds` sin mensajes ni reacciones de ninguna de las partes.                                                                                 |
 | `conversation` | `conversation_assigned`   | Una conversación se asigna a un miembro. La asignación que hace el handoff de un agente IA no lo ejecuta.                                                      |
 | `conversation` | `schedule`                | Llega una de las horas de `schedule`. Corre en cada conversación asignada en ese momento a los miembros que nombra su `condition` ([Programado](#programado)). |
-| `scheduled`    | `{ "kind": "daily" }`     | Cada día a una hora, con las citas o cumpleaños de Odoo.                                                                                                       |
+| `scheduled`    | `{ "kind": "daily" }`     | Cada día a una hora, con las citas o cumpleaños de una fuente conectada.                                                                                       |
 
 `inactivity_seconds` va de 60 a 31536000 segundos. Es obligatorio en `team_message_unanswered` y `conversation_inactive`, y solo ellos lo admiten.
 
-La API crea y edita workflows de conversación. Los workflows programados se crean en Ricky; la API los lee, les cambia el nombre, los activa, los pausa y los elimina, define su archivo de encabezado, y previsualiza y revisa los recordatorios de citas y sus estados de Odoo ([más abajo](#workflows-programados)).
+La API crea y edita workflows de conversación. Los workflows programados se crean en Ricky; la API los lee, les cambia el nombre, los activa, los pausa y los elimina, define su archivo de encabezado, y previsualiza y revisa los recordatorios de citas y los estados de cita de su fuente ([más abajo](#workflows-programados)).
 
-Un workflow de conversación puede contener un paso de plantilla de WhatsApp (`send_whatsapp_template`). Las rutas de lectura devuelven la plantilla e indican si tiene imagen de encabezado. Las rutas POST y PATCH de definición completa rechazan ese paso. Las herramientas MCP existentes aceptan la referencia opaca que devuelven en `headerMedia.storagePath`. Conserva ese valor al editar el workflow de lienzo.
+Un workflow de conversación puede contener un paso de plantilla de WhatsApp (`send_whatsapp_template`), y `POST /workflows` y `PATCH /workflows/{workflow_id}` lo crean y lo reemplazan. Sus `parameters` toman `customer_first_name` o un `{ "text": … }` fijo. Las rutas de lectura devuelven la plantilla y `has_header_image`, nunca dónde está guardado el archivo. Para conservar la imagen de encabezado de un paso al reemplazar la definición, envía `has_header_image: true` en el paso con el mismo `id`; una definición que leíste vuelve sin cambios. Para usar otra imagen, envía `header_media` con el `attachment_id` que muestra una versión del workflow (`GET /workflows/{workflow_id}/versions/{version_id}`) y el `file_name`, `mime_type` y `size` del archivo. Una solicitud nunca envía una ruta de almacenamiento. La API todavía no sube el encabezado de un paso de conversación: el archivo debe ser ya uno de los archivos de workflows de la organización.
 
 ## Condiciones
 
@@ -231,7 +231,12 @@ A cada hora, el workflow corre una vez en cada conversación asignada en ese mom
   "condition": {
     "kind": "all",
     "conditions": [
-      { "kind": "compare", "field": "assignee", "operator": "is", "values": [{ "kind": "person", "user_id": "2d4f6a8c-1b3d-4e5f-8a7b-9c0d1e2f3a4b" }] },
+      {
+        "kind": "compare",
+        "field": "assignee",
+        "operator": "is",
+        "values": [{ "kind": "person", "user_id": "2d4f6a8c-1b3d-4e5f-8a7b-9c0d1e2f3a4b" }]
+      },
       { "kind": "compare", "field": "conversation_status", "operator": "is", "values": ["open"] }
     ]
   },
@@ -265,7 +270,12 @@ A cada hora, el workflow corre una vez en cada conversación asignada en ese mom
         ],
         "next": "apagar"
       },
-      { "id": "prender", "kind": "turn_on_ai", "agent_id": "7e8f9a0b-1c2d-4e3f-a4b5-c6d7e8f9a0b1", "next": null },
+      {
+        "id": "prender",
+        "kind": "turn_on_ai",
+        "agent_id": "7e8f9a0b-1c2d-4e3f-a4b5-c6d7e8f9a0b1",
+        "next": null
+      },
       { "id": "apagar", "kind": "turn_off_ai", "next": null }
     ]
   }
@@ -327,7 +337,7 @@ Cada ejecución trae su `status`, sus `attempts` y `last_error`. El estado dice 
 
 ## Workflows programados
 
-Un workflow programado (`type: "scheduled"`) envía una plantilla de WhatsApp cada día desde Odoo: recordatorios de citas o saludos de cumpleaños. No es el disparador `schedule` («Programado»), que corre sobre conversaciones. Se configura en Ricky; con la API también puedes definir su archivo de encabezado y, en los recordatorios de citas, ver qué enviará y qué envió.
+Un workflow programado (`type: "scheduled"`) envía una plantilla de WhatsApp cada día a los destinatarios de una fuente conectada: recordatorios de citas o saludos de cumpleaños. `source.kind` nombra esa fuente y sus otros campos llevan sus ajustes. No es el disparador `schedule` («Programado»), que corre sobre conversaciones. Se configura en Ricky; con la API también puedes definir su archivo de encabezado y, en los recordatorios de citas, ver qué enviará y qué envió.
 
 ### Archivo de encabezado
 
@@ -350,15 +360,15 @@ curl "https://getricky.ai/api/v1/workflows/$WORKFLOW_ID/reminders/preview?date=2
   -H "Authorization: Bearer $RICKY_API_KEY"
 ```
 
-Ricky lee Odoo en ese momento y responde cada cita que el workflow recordaría ese día: `excluded_because` dice por qué una no se envía (`state`, `name`, `branch`, `phone`), `message` es el texto que enviaría y `delivery` el envío ya registrado, si lo hay. `date` es el día en que corre el workflow, su próxima ejecución o después. `appointment_states=confirmed,pending` previsualiza otros estados de Odoo sin guardarlos. No envía nada. Necesita Odoo conectado; si no, `422 rule_violation`.
+Ricky lee la fuente del workflow en ese momento y responde cada cita que el workflow recordaría ese día: `excluded_because` dice por qué una no se envía (`state`, `name`, `branch`, `phone`), `message` es el texto que enviaría y `delivery` el envío ya registrado, si lo hay. `date` es el día en que corre el workflow, su próxima ejecución o después. `appointment_states=confirmed,pending` previsualiza otros estados de la fuente sin guardarlos. No envía nada. Necesita una fuente de citas que Ricky pueda leer en vivo; si no, `422 rule_violation`.
 
 ### Historial de recordatorios
 
-`GET /workflows/{workflow_id}/reminders/history?date=2026-10-14` responde lo que el workflow revisó y envió un día pasado, según lo que Ricky registró: cada cita con su exclusión, el mensaje, cuándo se puso en cola y el `status` de su entrega. No lee Odoo.
+`GET /workflows/{workflow_id}/reminders/history?date=2026-10-14` responde lo que el workflow revisó y envió un día pasado, según lo que Ricky registró: cada cita con su exclusión, el mensaje, cuándo se puso en cola y el `status` de su entrega. No lee la fuente.
 
 ### Estados de cita
 
-`GET /workflows/{workflow_id}/reminders/state-options` lee de Odoo, en ese momento, todos los estados de cita que tiene su instalación, cada uno con su `value` y su `label`: los valores que toman `source.appointment_states` y el `appointment_states` de la vista previa. Necesita Odoo conectado; si no, `422 rule_violation`.
+`GET /workflows/{workflow_id}/reminders/state-options` lee de la fuente de citas del workflow, en ese momento, todos los estados de cita que tiene, cada uno con su `value` y su `label`: los valores que toman `source.appointment_states` y el `appointment_states` de la vista previa. Necesita una fuente de citas que Ricky pueda leer en vivo; si no, `422 rule_violation`.
 
 La vista previa, el historial y los estados son solo para workflows de recordatorios de citas; un workflow de cumpleaños recibe `422 rule_violation`. Los tres exigen `workflows:read`.
 

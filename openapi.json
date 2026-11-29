@@ -5095,6 +5095,165 @@
         }
       }
     },
+    "/workflow-header-files": {
+      "post": {
+        "operationId": "uploadWorkflowHeaderFile",
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Upload a template header file",
+        "description": "Downloads the file at `url` and stores it for the header of a WhatsApp template step. It changes no workflow: a draft, `createWorkflow` or `updateWorkflow` uses it by sending the answer as the step’s `header_media`. The type and size are those Ricky stored, never a claim of the request.\n\nScope: `workflows:write`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadWorkflowHeaderFile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/WorkflowHeaderFile"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_json`: The body is not valid JSON.\n\n`invalid_input`: A parameter or body field is invalid; `param` names it when known.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: The `Authorization` header is missing, malformed, expired or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`insufficient_scope`: The key lacks the scope this operation requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`idempotency_conflict`: The `Idempotency-Key` was used for a different request.\n\n`request_processing`: A request with this `Idempotency-Key` is still processing or ended in an unknown state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`body_too_large`: The JSON body exceeds the size limit for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`unsupported_media_type`: The body must be `application/json`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: More than 120 requests this minute with this key; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal_error`: Ricky failed. Retry a read. Before retrying a write, read the resource: the same `Idempotency-Key` answers `request_processing`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`upstream_error`: The messaging provider failed. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`unavailable`: A dependency is temporarily unavailable. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workflows/{workflow_id}/publication/status": {
       "post": {
         "operationId": "setWorkflowPublicationStatus",
@@ -29483,6 +29642,36 @@
         ],
         "description": "A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`."
       },
+      "WorkflowHeaderFile": {
+        "type": "object",
+        "properties": {
+          "attachment_id": {
+            "type": "string",
+            "description": "The file in a template step’s `header_media.attachment_id`."
+          },
+          "file_name": {
+            "type": "string",
+            "description": "Name kept for the file."
+          },
+          "mime_type": {
+            "type": "string",
+            "description": "Media type of the file, as Ricky stored it."
+          },
+          "size": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Size of the stored file in bytes."
+          }
+        },
+        "required": [
+          "attachment_id",
+          "file_name",
+          "mime_type",
+          "size"
+        ],
+        "description": "A stored header file. Send these four fields as a template step’s `header_media`; the step’s template must have a header of the same kind (image, video or document)."
+      },
       "Workflow": {
         "type": "object",
         "properties": {
@@ -39244,6 +39433,33 @@
         ],
         "description": "A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`."
       },
+      "UploadWorkflowHeaderFile": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "Public HTTPS address Ricky downloads the file from. It must not redirect or resolve to a private address. Its `Content-Type` must be a JPEG or PNG image (up to 5 MB), an MP4 or 3GP video (up to 16 MB), or a PDF or Office document (up to 100 MB), as WhatsApp accepts in a template header, and the file’s first bytes must be of that type."
+          },
+          "file_name": {
+            "description": "Name to keep for the file; defaults to the last part of the URL when it looks like a file name (letters, digits, `.`, `_` or `-`, and an extension), else `header`.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false,
+        "description": "A file for the header of a WhatsApp template step.",
+        "examples": [
+          {
+            "url": "https://example.com/promocion.jpg"
+          }
+        ]
+      },
       "CreateWorkflow": {
         "type": "object",
         "properties": {
@@ -40346,7 +40562,7 @@
                                     "attachment_id": {
                                       "type": "string",
                                       "pattern": "^[0-9a-f]{64}$",
-                                      "description": "A header file of this organization, as a workflow version names it."
+                                      "description": "A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it."
                                     },
                                     "file_name": {
                                       "type": "string",
@@ -40358,13 +40574,13 @@
                                       "type": "string",
                                       "minLength": 1,
                                       "maxLength": 100,
-                                      "description": "Media type of the file."
+                                      "description": "Media type of the file, as Ricky stored it; another is refused."
                                     },
                                     "size": {
                                       "type": "integer",
                                       "exclusiveMinimum": 0,
                                       "maximum": 9007199254740991,
-                                      "description": "Size in bytes."
+                                      "description": "Size in bytes, as Ricky stored it; another is refused."
                                     }
                                   },
                                   "required": [
@@ -41662,7 +41878,7 @@
                                     "attachment_id": {
                                       "type": "string",
                                       "pattern": "^[0-9a-f]{64}$",
-                                      "description": "A header file of this organization, as a workflow version names it."
+                                      "description": "A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it."
                                     },
                                     "file_name": {
                                       "type": "string",
@@ -41674,13 +41890,13 @@
                                       "type": "string",
                                       "minLength": 1,
                                       "maxLength": 100,
-                                      "description": "Media type of the file."
+                                      "description": "Media type of the file, as Ricky stored it; another is refused."
                                     },
                                     "size": {
                                       "type": "integer",
                                       "exclusiveMinimum": 0,
                                       "maximum": 9007199254740991,
-                                      "description": "Size in bytes."
+                                      "description": "Size in bytes, as Ricky stored it; another is refused."
                                     }
                                   },
                                   "required": [

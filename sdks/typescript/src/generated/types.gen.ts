@@ -3489,6 +3489,28 @@ export type Condition = {
 };
 
 /**
+ * A stored header file. Send these four fields as a template step’s `header_media`; the step’s template must have a header of the same kind (image, video or document).
+ */
+export type WorkflowHeaderFile = {
+    /**
+     * The file in a template step’s `header_media.attachment_id`.
+     */
+    attachment_id: string;
+    /**
+     * Name kept for the file.
+     */
+    file_name: string;
+    /**
+     * Media type of the file, as Ricky stored it.
+     */
+    mime_type: string;
+    /**
+     * Size of the stored file in bytes.
+     */
+    size: number;
+};
+
+/**
  * An automation Ricky runs for the organization.
  */
 export type Workflow = {
@@ -6215,6 +6237,20 @@ export type ConditionInput = {
 };
 
 /**
+ * A file for the header of a WhatsApp template step.
+ */
+export type UploadWorkflowHeaderFile = {
+    /**
+     * Public HTTPS address Ricky downloads the file from. It must not redirect or resolve to a private address. Its `Content-Type` must be a JPEG or PNG image (up to 5 MB), an MP4 or 3GP video (up to 16 MB), or a PDF or Office document (up to 100 MB), as WhatsApp accepts in a template header, and the file’s first bytes must be of that type.
+     */
+    url: string;
+    /**
+     * Name to keep for the file; defaults to the last part of the URL when it looks like a file name (letters, digits, `.`, `_` or `-`, and an extension), else `header`.
+     */
+    file_name?: string;
+};
+
+/**
  * Creates a conversation workflow as a `draft`. Activating it is a separate call.
  */
 export type CreateWorkflow = {
@@ -6650,7 +6686,7 @@ export type CreateWorkflow = {
                      */
                     header_media?: {
                         /**
-                         * A header file of this organization, as a workflow version names it.
+                         * A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it.
                          */
                         attachment_id: string;
                         /**
@@ -6658,11 +6694,11 @@ export type CreateWorkflow = {
                          */
                         file_name: string;
                         /**
-                         * Media type of the file.
+                         * Media type of the file, as Ricky stored it; another is refused.
                          */
                         mime_type: string;
                         /**
-                         * Size in bytes.
+                         * Size in bytes, as Ricky stored it; another is refused.
                          */
                         size: number;
                     };
@@ -7116,7 +7152,7 @@ export type UpdateWorkflow = {
                      */
                     header_media?: {
                         /**
-                         * A header file of this organization, as a workflow version names it.
+                         * A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it.
                          */
                         attachment_id: string;
                         /**
@@ -7124,11 +7160,11 @@ export type UpdateWorkflow = {
                          */
                         file_name: string;
                         /**
-                         * Media type of the file.
+                         * Media type of the file, as Ricky stored it; another is refused.
                          */
                         mime_type: string;
                         /**
-                         * Size in bytes.
+                         * Size in bytes, as Ricky stored it; another is refused.
                          */
                         size: number;
                     };
@@ -10445,6 +10481,79 @@ export type ListWorkflowExecutionsResponses = {
 };
 
 export type ListWorkflowExecutionsResponse = ListWorkflowExecutionsResponses[keyof ListWorkflowExecutionsResponses];
+
+export type UploadWorkflowHeaderFileData = {
+    body: UploadWorkflowHeaderFile;
+    headers?: {
+        /**
+         * Optional. A value you choose, unique per logical write, 8–200 characters: a UUID or an ID from your system such as `order-10482-ready`. Retrying with the same key and body replays the first response instead of repeating the write.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/workflow-header-files';
+};
+
+export type UploadWorkflowHeaderFileErrors = {
+    /**
+     * `invalid_json`: The body is not valid JSON.
+     *
+     * `invalid_input`: A parameter or body field is invalid; `param` names it when known.
+     */
+    400: Error;
+    /**
+     * `unauthorized`: The `Authorization` header is missing, malformed, expired or revoked.
+     */
+    401: Error;
+    /**
+     * `insufficient_scope`: The key lacks the scope this operation requires.
+     */
+    403: Error;
+    /**
+     * `idempotency_conflict`: The `Idempotency-Key` was used for a different request.
+     *
+     * `request_processing`: A request with this `Idempotency-Key` is still processing or ended in an unknown state.
+     */
+    409: Error;
+    /**
+     * `body_too_large`: The JSON body exceeds the size limit for this operation.
+     */
+    413: Error;
+    /**
+     * `unsupported_media_type`: The body must be `application/json`.
+     */
+    415: Error;
+    /**
+     * `rate_limited`: More than 120 requests this minute with this key; see `Retry-After`.
+     */
+    429: Error;
+    /**
+     * `internal_error`: Ricky failed. Retry a read. Before retrying a write, read the resource: the same `Idempotency-Key` answers `request_processing`.
+     */
+    500: Error;
+    /**
+     * `upstream_error`: The messaging provider failed. Retry later.
+     */
+    502: Error;
+    /**
+     * `unavailable`: A dependency is temporarily unavailable. Retry later.
+     */
+    503: Error;
+};
+
+export type UploadWorkflowHeaderFileError = UploadWorkflowHeaderFileErrors[keyof UploadWorkflowHeaderFileErrors];
+
+export type UploadWorkflowHeaderFileResponses = {
+    /**
+     * Success.
+     */
+    201: {
+        data: WorkflowHeaderFile;
+    };
+};
+
+export type UploadWorkflowHeaderFileResponse = UploadWorkflowHeaderFileResponses[keyof UploadWorkflowHeaderFileResponses];
 
 export type SetWorkflowPublicationStatusData = {
     body: WorkflowPublicationStatusInput;

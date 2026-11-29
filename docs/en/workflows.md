@@ -29,13 +29,13 @@ A conversation workflow has three parts:
 | `conversation` | `conversation_inactive`   | `inactivity_seconds` passes without messages or reactions from either side.                                                                        |
 | `conversation` | `conversation_assigned`   | A conversation is assigned to a member. The assignment an AI agent's handoff makes does not run it.                                                |
 | `conversation` | `schedule`                | One of the times in `schedule` arrives. It runs on each conversation assigned then to the members its `condition` names ([Scheduled](#scheduled)). |
-| `scheduled`    | `{ "kind": "daily" }`     | Every day at a set time, with Odoo appointments or birthdays.                                                                                      |
+| `scheduled`    | `{ "kind": "daily" }`     | Every day at a set time, with the appointments or birthdays of a connected source.                                                                 |
 
 `inactivity_seconds` goes from 60 to 31536000 seconds. It is required on `team_message_unanswered` and `conversation_inactive`, and only they take it.
 
-The API creates and edits conversation workflows. Scheduled workflows are created in Ricky; the API reads, renames, activates, pauses and deletes them, sets their header file, and previews and reviews appointment reminders and their Odoo states ([below](#scheduled-workflows)).
+The API creates and edits conversation workflows. Scheduled workflows are created in Ricky; the API reads, renames, activates, pauses and deletes them, sets their header file, and previews and reviews appointment reminders and the appointment states of their source ([below](#scheduled-workflows)).
 
-A conversation workflow can contain a WhatsApp template step (`send_whatsapp_template`). The workflow read endpoints return its template and whether it has a header image. The complete-definition POST and PATCH endpoints reject this step. The existing MCP tools accept the header value they return in `headerMedia.storagePath` as an opaque reference. Pass it back unchanged when editing a canvas workflow.
+A conversation workflow can contain a WhatsApp template step (`send_whatsapp_template`), and `POST /workflows` and `PATCH /workflows/{workflow_id}` create and replace it. Its `parameters` take `customer_first_name` or a fixed `{ "text": … }`. The read endpoints return the template and `has_header_image`, never where the file is stored. To keep the header image of a step when replacing a definition, send `has_header_image: true` on the step with the same `id`; a definition you read goes back unchanged. To use another image, send `header_media` with the `attachment_id` a workflow version shows (`GET /workflows/{workflow_id}/versions/{version_id}`) and the file's `file_name`, `mime_type` and `size`. A request never sends a storage path. The API has no upload for a conversation step's header yet: a file must already be one of the organization's workflow files.
 
 ## Conditions
 
@@ -231,7 +231,12 @@ At each time, the workflow runs once on each conversation assigned then to those
   "condition": {
     "kind": "all",
     "conditions": [
-      { "kind": "compare", "field": "assignee", "operator": "is", "values": [{ "kind": "person", "user_id": "2d4f6a8c-1b3d-4e5f-8a7b-9c0d1e2f3a4b" }] },
+      {
+        "kind": "compare",
+        "field": "assignee",
+        "operator": "is",
+        "values": [{ "kind": "person", "user_id": "2d4f6a8c-1b3d-4e5f-8a7b-9c0d1e2f3a4b" }]
+      },
       { "kind": "compare", "field": "conversation_status", "operator": "is", "values": ["open"] }
     ]
   },
@@ -265,7 +270,12 @@ At each time, the workflow runs once on each conversation assigned then to those
         ],
         "next": "turn_off"
       },
-      { "id": "turn_on", "kind": "turn_on_ai", "agent_id": "7e8f9a0b-1c2d-4e3f-a4b5-c6d7e8f9a0b1", "next": null },
+      {
+        "id": "turn_on",
+        "kind": "turn_on_ai",
+        "agent_id": "7e8f9a0b-1c2d-4e3f-a4b5-c6d7e8f9a0b1",
+        "next": null
+      },
       { "id": "turn_off", "kind": "turn_off_ai", "next": null }
     ]
   }
@@ -327,7 +337,7 @@ Each execution has its `status`, `attempts` and `last_error`. The status tells w
 
 ## Scheduled workflows
 
-A scheduled workflow (`type: "scheduled"`) sends a WhatsApp template every day from Odoo: appointment reminders or birthday greetings. It is not the `schedule` trigger («Scheduled»), which runs on conversations. It is set up in Ricky; with the API you can also set its header file and, for appointment reminders, see what it will send and what it sent.
+A scheduled workflow (`type: "scheduled"`) sends a WhatsApp template every day to the recipients of a connected source: appointment reminders or birthday greetings. `source.kind` names that source and its other fields carry its settings. It is not the `schedule` trigger («Scheduled»), which runs on conversations. It is set up in Ricky; with the API you can also set its header file and, for appointment reminders, see what it will send and what it sent.
 
 ### Header file
 
@@ -350,15 +360,15 @@ curl "https://getricky.ai/api/v1/workflows/$WORKFLOW_ID/reminders/preview?date=2
   -H "Authorization: Bearer $RICKY_API_KEY"
 ```
 
-Ricky reads Odoo now and answers each appointment the workflow would remind on that day: `excluded_because` says why one is not sent (`state`, `name`, `branch`, `phone`), `message` is the text it would send, and `delivery` the send already recorded, if any. `date` is the day the workflow runs, its next run or later. `appointment_states=confirmed,pending` previews other Odoo states without saving them. It sends nothing. It needs Odoo connected; otherwise `422 rule_violation`.
+Ricky reads the workflow's source now and answers each appointment the workflow would remind on that day: `excluded_because` says why one is not sent (`state`, `name`, `branch`, `phone`), `message` is the text it would send, and `delivery` the send already recorded, if any. `date` is the day the workflow runs, its next run or later. `appointment_states=confirmed,pending` previews other states of the source without saving them. It sends nothing. It needs an appointment source Ricky can read live; otherwise `422 rule_violation`.
 
 ### Reminder history
 
-`GET /workflows/{workflow_id}/reminders/history?date=2026-10-14` answers what the workflow checked and sent on a past day, from what Ricky recorded: each appointment with its exclusion, the message, when it was queued and its delivery `status`. It does not read Odoo.
+`GET /workflows/{workflow_id}/reminders/history?date=2026-10-14` answers what the workflow checked and sent on a past day, from what Ricky recorded: each appointment with its exclusion, the message, when it was queued and its delivery `status`. It does not read the source.
 
 ### Appointment states
 
-`GET /workflows/{workflow_id}/reminders/state-options` reads from Odoo, now, every appointment state its installation has, each with its `value` and `label`: the values `source.appointment_states` and the preview's `appointment_states` take. It needs Odoo connected; otherwise `422 rule_violation`.
+`GET /workflows/{workflow_id}/reminders/state-options` reads from the workflow's appointment source, now, every appointment state it has, each with its `value` and `label`: the values `source.appointment_states` and the preview's `appointment_states` take. It needs an appointment source Ricky can read live; otherwise `422 rule_violation`.
 
 Preview, history and states are only for appointment reminder workflows; a birthday workflow gets `422 rule_violation`. All three require `workflows:read`.
 

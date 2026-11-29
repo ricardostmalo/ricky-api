@@ -53,6 +53,7 @@ export const idempotentOperations: ReadonlySet<string> = new Set([
     'POST /whatsapp-numbers/{channel_id}/profile-photo/complete',
     'POST /whatsapp-numbers/{channel_id}/refresh',
     'POST /workflow-drafts',
+    'POST /workflow-header-files',
     'POST /workflows',
     'POST /workflows/{workflow_id}/header-media',
     'POST /workflows/{workflow_id}/publication/status',

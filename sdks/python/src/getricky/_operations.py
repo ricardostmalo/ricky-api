@@ -96,6 +96,7 @@ from .types import (
     UpdateWhatsAppBusinessProfile,
     UpdateWhatsAppNumber,
     UpdateWorkflow,
+    UploadWorkflowHeaderFile,
     UploadWorkflowHeaderMedia,
     ValidateTemplate,
     Webhook,
@@ -107,6 +108,7 @@ from .types import (
     WorkflowDraftCopy,
     WorkflowDraftSummary,
     WorkflowExecution,
+    WorkflowHeaderFile,
     WorkflowIdentity,
     WorkflowMutation,
     WorkflowPublication,
@@ -870,6 +872,29 @@ class SyncOperations:
             "/workflows/{workflow_id}/executions",
             path_parameters={"workflow_id": workflow_id},
             query={"page_size": page_size, "cursor": cursor},
+        ))
+
+    def upload_workflow_header_file(
+        self,
+        body: UploadWorkflowHeaderFile,
+        *,
+        idempotency_key: Optional[str] = None,
+    ) -> Resource[WorkflowHeaderFile]:
+        """Upload a template header file.
+
+        Downloads the file at `url` and stores it for the header of a WhatsApp template step. It changes no workflow: a draft, `createWorkflow` or `updateWorkflow` uses it by sending the answer as the step’s `header_media`. The type and size are those Ricky stored, never a claim of the request.
+
+        Scope: `workflows:write`.
+
+        Args:
+            idempotency_key: Retrying with the same key replays the first response. The client sends a random one when you pass none.
+        """
+        return cast(Resource[WorkflowHeaderFile], self._request(
+            "POST",
+            "/workflow-header-files",
+            body=body,
+            idempotent=True,
+            idempotency_key=idempotency_key,
         ))
 
     def set_workflow_publication_status(
@@ -3805,6 +3830,29 @@ class AsyncOperations:
             "/workflows/{workflow_id}/executions",
             path_parameters={"workflow_id": workflow_id},
             query={"page_size": page_size, "cursor": cursor},
+        ))
+
+    async def upload_workflow_header_file(
+        self,
+        body: UploadWorkflowHeaderFile,
+        *,
+        idempotency_key: Optional[str] = None,
+    ) -> Resource[WorkflowHeaderFile]:
+        """Upload a template header file.
+
+        Downloads the file at `url` and stores it for the header of a WhatsApp template step. It changes no workflow: a draft, `createWorkflow` or `updateWorkflow` uses it by sending the answer as the step’s `header_media`. The type and size are those Ricky stored, never a claim of the request.
+
+        Scope: `workflows:write`.
+
+        Args:
+            idempotency_key: Retrying with the same key replays the first response. The client sends a random one when you pass none.
+        """
+        return cast(Resource[WorkflowHeaderFile], await self._request(
+            "POST",
+            "/workflow-header-files",
+            body=body,
+            idempotent=True,
+            idempotency_key=idempotency_key,
         ))
 
     async def set_workflow_publication_status(
