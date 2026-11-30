@@ -180,6 +180,8 @@ Si algo falla, la respuesta es `400 invalid_input` con `param: "definition"` y e
 | `answer_call`        | Solo en `call_received`: el agente IA contesta la llamada. No reasigna la conversación. Termina el flujo.                                 | `agent_id`                                                                     |
 | `decline_call`       | Solo en `call_received`: Ricky rechaza la llamada y envía el texto al WhatsApp de quien llamó. Termina el flujo.                          | `text`                                                                         |
 
+En un borrador de formato 2 con el disparador `outbound_message_sent`, el paso `assign_user` acepta `"target": "message_sender"` en lugar de `user_id` y `user_ids`. El paso registra `no_person_sender` si no identifica a una persona, o `assignee_changed` si el responsable cambió desde el envío.
+
 Un workflow `call_received` necesita en su `condition` una comparación `channel` `is` con números de WhatsApp que tengan llamadas con IA activadas. Su flujo admite solo `answer_call`, `decline_call` y `decision`. Su `condition` y sus decisiones leen solo `channel` y `time`, porque una llamada no tiene conversación que revisar. Se revisan en orden de publicación, del más reciente al más antiguo. El primero activo cuya `condition` se cumple y cuyas decisiones llegan a uno de esos pasos decide, aunque una persona tenga la conversación; sin él, contesta el agente que tiene la conversación de quien llama.
 
 Un workflow `schedule` o `conversation_assigned` admite solo `turn_on_ai`, `turn_off_ai`, `decision` y `end`.

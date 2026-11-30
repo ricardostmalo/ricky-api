@@ -180,6 +180,8 @@ When a check fails, the response is `400 invalid_input` with `param: "definition
 | `answer_call`        | Only in `call_received`: the AI agent answers the call. It does not reassign the conversation. Ends the flow.                                  | `agent_id`                                                                     |
 | `decline_call`       | Only in `call_received`: Ricky rejects the call and sends the text to the caller's WhatsApp. Ends the flow.                                    | `text`                                                                         |
 
+In a format-2 draft with the `outbound_message_sent` trigger, an `assign_user` step accepts `"target": "message_sender"` in place of `user_id` and `user_ids`. The step records `no_person_sender` if it cannot identify a person, or `assignee_changed` if the assignee changed after the message was sent.
+
 A `call_received` workflow needs a `channel` `is` comparison in its `condition`, with WhatsApp numbers that have AI calls turned on. Its flow takes only `answer_call`, `decline_call` and `decision`. Its `condition` and its decisions read only `channel` and `time`, because a call has no conversation to check. Ricky checks the most recently published definition first. The first active one whose `condition` holds and whose decisions reach one of those steps decides, even when a person holds the conversation; without one, the agent that holds the caller's conversation answers.
 
 A `schedule` or `conversation_assigned` workflow takes only `turn_on_ai`, `turn_off_ai`, `decision` and `end`.
