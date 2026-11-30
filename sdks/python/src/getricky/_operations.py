@@ -2960,9 +2960,9 @@ class SyncOperations:
         *,
         idempotency_key: Optional[str] = None,
     ) -> Resource[Broadcast]:
-        """Cancel a scheduled broadcast.
+        """Cancel an active broadcast.
 
-        Cancels a `scheduled` broadcast before it starts; nothing is sent. Once it is `queued` or sending, or already canceled, it answers `409 conflict`. Send no body.
+        Cancels a scheduled, queued or sending broadcast. Messages already attempted may still arrive. Completed and canceled broadcasts return `409 conflict`. Send no body.
 
         Scope: `broadcasts:write`.
 
@@ -5918,9 +5918,9 @@ class AsyncOperations:
         *,
         idempotency_key: Optional[str] = None,
     ) -> Resource[Broadcast]:
-        """Cancel a scheduled broadcast.
+        """Cancel an active broadcast.
 
-        Cancels a `scheduled` broadcast before it starts; nothing is sent. Once it is `queued` or sending, or already canceled, it answers `409 conflict`. Send no body.
+        Cancels a scheduled, queued or sending broadcast. Messages already attempted may still arrive. Completed and canceled broadcasts return `409 conflict`. Send no body.
 
         Scope: `broadcasts:write`.
 

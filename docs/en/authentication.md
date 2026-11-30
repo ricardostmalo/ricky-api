@@ -212,7 +212,7 @@ The table below is generated from the API contract: it is the exact list of oper
 | [List broadcasts](https://getricky.ai/en/docs/api/reference/broadcasts/list-broadcasts) | `GET /broadcasts` | `broadcasts:read` |
 | [Create a broadcast](https://getricky.ai/en/docs/api/reference/broadcasts/create-broadcast) | `POST /broadcasts` | `broadcasts:write` |
 | [Get a broadcast](https://getricky.ai/en/docs/api/reference/broadcasts/get-broadcast) | `GET /broadcasts/{broadcast_id}` | `broadcasts:read` |
-| [Cancel a scheduled broadcast](https://getricky.ai/en/docs/api/reference/broadcasts/cancel-broadcast) | `POST /broadcasts/{broadcast_id}/cancel` | `broadcasts:write` |
+| [Cancel an active broadcast](https://getricky.ai/en/docs/api/reference/broadcasts/cancel-broadcast) | `POST /broadcasts/{broadcast_id}/cancel` | `broadcasts:write` |
 | [List broadcast recipients](https://getricky.ai/en/docs/api/reference/broadcasts/list-broadcast-recipients) | `GET /broadcasts/{broadcast_id}/recipients` | `broadcasts:read` |
 | [Assign many conversations](https://getricky.ai/en/docs/api/reference/conversations/assign-conversations) | `POST /conversations/assignments` | `conversations:write` |
 | [Resolve a handoff](https://getricky.ai/en/docs/api/reference/conversations/resolve-conversation-handoff) | `POST /conversations/{conversation_id}/handoff/resolve` | `conversations:write` |

@@ -12,7 +12,7 @@ A broadcast sends one approved WhatsApp template to many numbers, like **WhatsAp
 | `POST /broadcasts`                          | Creates a broadcast that sends now or at `scheduled_at`.        |
 | `POST /broadcasts/preview`                  | Counts the numbers an audience reaches, without creating one.   |
 | `GET /broadcasts/{broadcast_id}`            | One broadcast with its delivery counts.                         |
-| `POST /broadcasts/{broadcast_id}/cancel`    | Cancels a scheduled broadcast before it starts.                 |
+| `POST /broadcasts/{broadcast_id}/cancel`    | Stops remaining unattempted sends.                              |
 | `GET /broadcasts/{broadcast_id}/recipients` | Each number and where its message stands, filterable by status. |
 
 ## 1. Choose the channel and the template
@@ -69,9 +69,9 @@ curl https://getricky.ai/api/v1/broadcasts \
 
 The answer is `201` with the broadcast. Without `scheduled_at` it is `queued` and starts at once. With it, it is `scheduled` until that time, which must be in the future and at most 7 days ahead. Ricky checks the template at Meta when you create the broadcast.
 
-## 4. Cancel a scheduled broadcast
+## 4. Cancel an active broadcast
 
-`POST /broadcasts/{broadcast_id}/cancel` with no body moves a `scheduled` broadcast to `canceled`; nothing is sent. Once it is `queued`, sending or finished, or already canceled, the answer is `409 conflict`.
+`POST /broadcasts/{broadcast_id}/cancel` with no body cancels a scheduled, queued or sending broadcast. Messages already attempted may still arrive. Completed and canceled broadcasts return `409 conflict`.
 
 ## 5. Follow the deliveries
 

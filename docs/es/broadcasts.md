@@ -12,7 +12,7 @@ Una campaña envía una plantilla aprobada de WhatsApp a muchos números, como *
 | `POST /broadcasts`                          | Crea una campaña que se envía ahora o en `scheduled_at`.       |
 | `POST /broadcasts/preview`                  | Cuenta a cuántos números llega una audiencia, sin crear nada.  |
 | `GET /broadcasts/{broadcast_id}`            | Una campaña con sus conteos de entrega.                        |
-| `POST /broadcasts/{broadcast_id}/cancel`    | Cancela una campaña programada antes de que empiece.           |
+| `POST /broadcasts/{broadcast_id}/cancel`    | Detiene los envíos que todavía no se han intentado.            |
 | `GET /broadcasts/{broadcast_id}/recipients` | Cada número y el estado de su mensaje, con filtro por estado.  |
 
 ## 1. Elige el canal y la plantilla
@@ -69,9 +69,9 @@ curl https://getricky.ai/api/v1/broadcasts \
 
 La respuesta es `201` con la campaña. Sin `scheduled_at` queda `queued` y empieza de inmediato. Con él queda `scheduled` hasta esa hora, que debe ser futura y como máximo 7 días después. Ricky revisa la plantilla en Meta al crear la campaña.
 
-## 4. Cancela una campaña programada
+## 4. Cancela una campaña activa
 
-`POST /broadcasts/{broadcast_id}/cancel` sin cuerpo pasa una campaña `scheduled` a `canceled`; no se envía nada. Si ya está `queued`, enviándose o terminada, o ya cancelada, la respuesta es `409 conflict`.
+`POST /broadcasts/{broadcast_id}/cancel` sin cuerpo cancela una campaña programada, en cola o en curso. Los mensajes cuyo envío ya se intentó pueden llegar. Una campaña terminada o cancelada responde `409 conflict`.
 
 ## 5. Sigue las entregas
 

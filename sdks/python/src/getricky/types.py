@@ -1784,7 +1784,7 @@ class Broadcast(TypedDict):
     """
     status: Literal["scheduled", "queued", "sending", "completed", "canceled"]
     """
-    `scheduled` waits for `scheduled_at`; `queued` and `sending` are on their way; `completed` once every message was handed to WhatsApp; `canceled` before it started.
+    `scheduled` waits for `scheduled_at`; `queued` and `sending` are on their way; `completed` once every message was handed to WhatsApp; `canceled` when remaining sends were stopped.
     """
     counts: BroadcastCounts
     """
