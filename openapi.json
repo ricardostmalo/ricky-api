@@ -18944,8 +18944,8 @@
         "tags": [
           "Broadcasts"
         ],
-        "summary": "Cancel an active broadcast",
-        "description": "Cancels a scheduled, queued or sending broadcast. Messages already attempted may still arrive. Completed and canceled broadcasts return `409 conflict`. Send no body.\n\nScope: `broadcasts:write`.",
+        "summary": "Cancel a scheduled broadcast",
+        "description": "Cancels a `scheduled` broadcast before it starts; nothing is sent. Once it is `queued` or sending, or already canceled, it answers `409 conflict`. Send no body.\n\nScope: `broadcasts:write`.",
         "parameters": [
           {
             "name": "broadcast_id",
@@ -24753,7 +24753,7 @@
               "completed",
               "canceled"
             ],
-            "description": "`scheduled` waits for `scheduled_at`; `queued` and `sending` are on their way; `completed` once every message was handed to WhatsApp; `canceled` when remaining sends were stopped."
+            "description": "`scheduled` waits for `scheduled_at`; `queued` and `sending` are on their way; `completed` once every message was handed to WhatsApp; `canceled` before it started."
           },
           "counts": {
             "type": "object",
