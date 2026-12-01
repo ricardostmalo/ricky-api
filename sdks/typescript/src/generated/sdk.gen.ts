@@ -552,7 +552,7 @@ export class RickyApi extends HeyApiClient {
     /**
      * List workflows
      *
-     * Workflows representable by this API, last changed first. omitted_count counts published workflows that require a newer operation.
+     * Published workflows in format 2, last changed first. omitted_count counts published workflows this build could not decode.
      *
      * Scope: `workflows:read`.
      */
@@ -568,7 +568,7 @@ export class RickyApi extends HeyApiClient {
     /**
      * Create a workflow
      *
-     * Creates a conversation workflow as a `draft`; it runs nothing until you activate it. Ricky checks the flow with the rules of the workflow editor, and that its channels, members and agents belong to the organization. Each step must have a unique non-empty id and a supported kind. Every step must be reachable from the entry using configured exits. Every target must exist. Conditions need a kind and comparisons need a field.
+     * Creates and publishes a format-2 workflow as `paused`; it runs nothing until you activate it. Ricky checks the flow with the rules of the workflow editor, and that its channels, members and agents belong to the organization. Each step must have a unique non-empty id and a supported kind. Every step must be reachable from the entry using configured exits. Every target must exist. Conditions need a kind and comparisons need a field.
      *
      * Scope: `workflows:write`.
      */
@@ -604,7 +604,7 @@ export class RickyApi extends HeyApiClient {
     /**
      * Get a workflow
      *
-     * One workflow with its definition.
+     * One published workflow with its format-2 definition.
      *
      * Scope: `workflows:read`.
      */
@@ -620,7 +620,7 @@ export class RickyApi extends HeyApiClient {
     /**
      * Update a workflow
      *
-     * Changes the name, replaces the definition, or both, and keeps the status. An active workflow must still be able to run the new definition. A scheduled workflow only accepts a new name. Each step must have a unique non-empty id and a supported kind. Every step must be reachable from the entry using configured exits. Every target must exist. Conditions need a kind and comparisons need a field.
+     * Changes the name, replaces the published format-2 definition, or both, and keeps the status. An active workflow must still be able to run the new definition. Each step must have a unique non-empty id and a supported kind. Every step must be reachable from the entry using configured exits. Every target must exist. Conditions need a kind and comparisons need a field.
      *
      * Scope: `workflows:write`.
      */

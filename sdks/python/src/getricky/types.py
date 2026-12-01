@@ -15,7 +15,7 @@ class ErrorErrorCurrent(TypedDict):
 
 
 class ErrorError(TypedDict):
-    code: Literal["requires_newer_api", "invalid_input", "invalid_json", "unauthorized", "insufficient_scope", "forbidden", "not_found", "conflict", "idempotency_conflict", "request_processing", "body_too_large", "unsupported_media_type", "outside_messaging_window", "rule_violation", "rate_limited", "internal_error", "upstream_error", "unavailable"]
+    code: Literal["invalid_input", "invalid_json", "unauthorized", "insufficient_scope", "forbidden", "not_found", "conflict", "idempotency_conflict", "request_processing", "body_too_large", "unsupported_media_type", "outside_messaging_window", "rule_violation", "rate_limited", "internal_error", "upstream_error", "unavailable"]
     """
     Stable, machine-readable error code.
     """
@@ -3551,825 +3551,348 @@ class ReminderHistory(TypedDict):
     """
 
 
-class BusinessHoursDaysMondayItem(TypedDict):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursDaysTuesdayItem(TypedDict):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursDaysWednesdayItem(TypedDict):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursDaysThursdayItem(TypedDict):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursDaysFridayItem(TypedDict):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursDaysSaturdayItem(TypedDict):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursDaysSundayItem(TypedDict):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursDays(TypedDict):
-    """
-    Open ranges of each weekday, in `timezone`; a range never crosses midnight. A day left out of a request is closed. When sent, `start`, `end` and `weekdays` are ignored.
-    """
-
-    monday: List[BusinessHoursDaysMondayItem]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    tuesday: List[BusinessHoursDaysTuesdayItem]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    wednesday: List[BusinessHoursDaysWednesdayItem]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    thursday: List[BusinessHoursDaysThursdayItem]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    friday: List[BusinessHoursDaysFridayItem]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    saturday: List[BusinessHoursDaysSaturdayItem]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    sunday: List[BusinessHoursDaysSundayItem]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-
-
-BusinessHoursWeekday: TypeAlias = int
-
-
-class BusinessHours(TypedDict):
-    timezone: str
-    """
-    IANA time zone, for example `America/Panama`.
-    """
-    days: BusinessHoursDays
-    """
-    Open ranges of each weekday, in `timezone`; a range never crosses midnight. A day left out of a request is closed. When sent, `start`, `end` and `weekdays` are ignored.
-    """
-    closed_dates: List[str]
-    """
-    Local dates closed whatever the weekday says, such as holidays, `YYYY-MM-DD`.
-    """
-    start: str
-    """
-    Deprecated, read `days`: opening time when every open day has the same hours; otherwise the earliest opening of the week.
-    """
-    end: str
-    """
-    Deprecated, read `days`: closing time when every open day has the same hours (before `start` when they cross midnight); otherwise the latest closing of the week.
-    """
-    weekdays: List[BusinessHoursWeekday]
-    """
-    Deprecated, read `days`: open days, 0 for Sunday to 6 for Saturday.
-    """
-
-
-class ConditionConditionValues(TypedDict):
-    kind: Literal["person"]
-    user_id: str
-    """
-    A member. See `GET /members`.
-    """
-
-
-class ConditionConditionValues1(TypedDict):
-    kind: Literal["agent"]
-    agent_id: str
-    """
-    An AI agent.
-    """
-
-
-class ConditionConditionValues2(TypedDict):
-    kind: Literal["nobody"]
-
-
-class ConditionCondition(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["assignee"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Union[ConditionConditionValues, ConditionConditionValues1, ConditionConditionValues2]]
-    """
-    Who has the conversation: a member, an agent or nobody.
-    """
-
-
-class ConditionCondition1(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["conversation_status"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Literal["open", "closed"]]
-    """
-    Open or closed.
-    """
-
-
-class ConditionCondition2(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["ai"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Literal["on", "off"]]
-    """
-    `on` while an AI agent answers the conversation, as its assignee or with the AI on in it.
-    """
-
-
-class ConditionCondition3(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["channel"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[str]
-    """
-    Channels. See `GET /channels`.
-    """
-
-
-class ConditionCondition4(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["time"]
-    operator: Literal["within", "outside"]
-    """
-    Whether the moment of evaluation is within the hours or outside them.
-    """
-    business_hours: BusinessHours
-
-
-class ConditionCondition5(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["message_first"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` when the contact wrote first in the conversation, before any message from the business.
-    """
-
-
-class ConditionCondition6(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["message_type"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Literal["text", "button", "image", "audio", "video", "document", "location", "sticker", "other"]]
-    """
-    The kind of message; `button` is a tapped button or list option on any channel.
-    """
-
-
-class ConditionCondition7(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["message_text"]
-    operator: Literal["contains", "not_contains"]
-    value: str
-    """
-    Compared ignoring case, accents and repeated spaces.
-    """
-
-
-class ConditionCondition8(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["message_sender"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Literal["person", "ai", "automation", "broadcast", "external_app"]]
-    """
-    Who sent the message: `person` (the team), `ai` (an AI agent and its tools), `automation` (a workflow), `broadcast` or `external_app` (another app connected to the channel).
-    """
-
-
-class ConditionCondition9(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["variable"]
-    name: str
-    """
-    The `answer_key` an earlier `ask_question` step saved.
-    """
-    operator: Literal["is", "is_not", "contains", "not_contains", "exists", "not_exists"]
-    value: NotRequired[str]
-    """
-    Compared ignoring case and accents; absent for `exists` and `not_exists`.
-    """
-
-
-class WorkflowHeaderFile(TypedDict):
-    """
-    A stored header file. Send these four fields as a template step’s `header_media`; the step’s template must have a header of the same kind (image, video or document).
-    """
-
-    attachment_id: str
-    """
-    The file in a template step’s `header_media.attachment_id`.
-    """
-    file_name: str
-    """
-    Name kept for the file.
-    """
-    mime_type: str
-    """
-    Media type of the file, as Ricky stored it.
-    """
-    size: int
-    """
-    Size of the stored file in bytes.
-    """
-
-
-WorkflowDefinitionScheduleTimeWeekday: TypeAlias = int
-
-
-class WorkflowDefinitionScheduleTime(TypedDict):
-    time: str
-    """
-    Quarter hour it runs, `HH:MM`.
-    """
-    weekdays: List[WorkflowDefinitionScheduleTimeWeekday]
-    """
-    Days it runs at that time, 0 for Sunday to 6 for Saturday.
-    """
-
-
-class WorkflowDefinitionSchedule(TypedDict):
-    """
-    When a `schedule` workflow runs; required for it and only for it.
-    """
-
-    timezone: str
-    """
-    IANA time zone of every time.
-    """
-    times: List[WorkflowDefinitionScheduleTime]
-    """
-    Each time and its days; each time of each day at most once.
-    """
-
-
-class WorkflowDefinitionFlowSteps(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
+class WorkflowDefinitionTriggersConfigAudience(TypedDict, closed=True):
+    kind: Literal["conversations"]
 
+
+class WorkflowDefinitionTriggersConfigAudience1(TypedDict, closed=True):
+    kind: Literal["conversations"]
+    selection: Literal["all"]
+
+
+class WorkflowDefinitionTriggersConfigAudience3(TypedDict, closed=True):
+    kind: Literal["connector"]
+    source_id: NotRequired[str]
+    parameters: NotRequired[Dict[str, Any]]
+
+
+class WorkflowDefinitionTriggersConfigTime(TypedDict, closed=True):
+    time: NotRequired[str]
+    weekdays: NotRequired[List[float]]
+
+
+class WorkflowDefinitionTriggers1(TypedDict, closed=True):
+    kind: Literal["call_received"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers2(TypedDict, closed=True):
+    kind: Literal["conversation_assigned"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers3Config(TypedDict, closed=True):
+    inactivity_seconds: NotRequired[float]
+
+
+class WorkflowDefinitionTriggers3(TypedDict, closed=True):
+    kind: Literal["conversation_inactive"]
+    config: WorkflowDefinitionTriggers3Config
+
+
+class WorkflowDefinitionTriggers4(TypedDict, closed=True):
+    kind: Literal["conversation_opened"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers5(TypedDict, closed=True):
+    kind: Literal["first_message_received"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers6(TypedDict, closed=True):
+    kind: Literal["message_received"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers7(TypedDict, closed=True):
+    kind: Literal["message_sent"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers8Config(TypedDict, closed=True):
+    inactivity_seconds: NotRequired[float]
+
+
+class WorkflowDefinitionTriggers8(TypedDict, closed=True):
+    kind: Literal["team_message_unanswered"]
+    config: WorkflowDefinitionTriggers8Config
+
+
+class WorkflowDefinitionTriggers9(TypedDict, closed=True):
+    kind: Literal["outbound_message_sent"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers10(TypedDict, closed=True):
+    kind: Literal["assignee_changed"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers11(TypedDict, closed=True):
+    kind: Literal["conversation_opening"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers12(TypedDict, closed=True):
+    kind: Literal["conversation_closed"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers13(TypedDict, closed=True):
+    kind: Literal["conversation_reopened"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers14(TypedDict, closed=True):
+    kind: Literal["call_ended"]
+    config: Dict[str, Any]
+
+
+class WorkflowDefinitionTriggers15Config(TypedDict, closed=True):
+    channel_id: NotRequired[str]
+    post_external_id: NotRequired[str]
+    keywords: NotRequired[List[str]]
+
+
+class WorkflowDefinitionTriggers15(TypedDict, closed=True):
+    kind: Literal["post_comment"]
+    config: WorkflowDefinitionTriggers15Config
+
+
+class WorkflowDefinitionFlowSteps(TypedDict, closed=True):
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["send_message"]
-    text: str
-    """
-    Text sent to the contact.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
-    """
-
-
-class WorkflowDefinitionFlowSteps1TemplateParameters(TypedDict):
-    text: str
-
-
-class WorkflowDefinitionFlowSteps1Template(TypedDict):
-    channel_id: str
-    """
-    WhatsApp channel it sends from. See `GET /channels`.
-    """
-    template_id: str
-    """
-    Template ID at Meta.
-    """
-    template_name: str
-    """
-    Template name.
-    """
-    language: str
-    """
-    Template language code.
-    """
-    parameters: Dict[str, Union[Literal["appointment_start", "branch_name", "customer_first_name"], WorkflowDefinitionFlowSteps1TemplateParameters]]
-    """
-    Value each template variable takes: a contact datum or a fixed `text`.
-    """
-    has_header_image: bool
-    """
-    Whether an image is stored for the header.
-    """
-
-
-class WorkflowDefinitionFlowSteps1(TypedDict):
-    """
-    Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["send_whatsapp_template"]
-    template: WorkflowDefinitionFlowSteps1Template
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
-
-
-class WorkflowDefinitionFlowSteps2Choice(TypedDict):
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    label: str
-    """
-    Button text, up to 20 characters.
-    """
-    next: Optional[str]
-    """
-    Step to run when the contact picks it.
-    """
-
-
-class WorkflowDefinitionFlowSteps2(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["ask_question"]
-    text: str
-    """
-    Text sent to the contact.
-    """
-    answer_key: str
-    """
-    Name the answer is kept under, for a later `decision` to compare as a `variable`.
-    """
-    choices: List[WorkflowDefinitionFlowSteps2Choice]
-    """
-    Buttons or list options, WhatsApp only. Empty for a free-text answer, which goes to `next`.
-    """
-    timeout_seconds: int
-    """
-    How long to wait for the answer, up to 7 days.
-    """
-    on_timeout: Optional[str]
-    """
-    Step to run when no answer arrives in time.
-    """
-    on_invalid: Optional[str]
-    """
-    Step to run when the answer matches no option.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
-
-
-class WorkflowDefinitionFlowSteps4(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["wait"]
-    seconds: int
-    """
-    Delay, up to 7 days.
-    """
-
-
-class WorkflowDefinitionFlowSteps5(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["assign_user"]
-    user_id: str
-    """
-    Member who takes the conversation. See `GET /members`.
-    """
-    user_ids: NotRequired[List[str]]
-    """
-    Members who take new conversations in turn, when there are two or more.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
-
-
-class WorkflowDefinitionFlowSteps6(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["assign_agent"]
-    agent_id: str
-    """
-    AI agent that answers the conversation.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
-
-
-class WorkflowDefinitionFlowSteps7(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["close_conversation"]
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
-
-
-class WorkflowDefinitionFlowSteps8(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
     kind: Literal["end"]
+    next: NotRequired[Optional[str]]
 
 
-class WorkflowDefinitionFlowSteps9(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+class WorkflowDefinitionFlowSteps1(TypedDict, closed=True):
+    text: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["answer_call"]
-    agent_id: str
-    """
-    AI agent that answers the call, in a `call_received` workflow. The conversation keeps whoever holds it.
-    """
+    kind: Literal["send_message"]
+    next: NotRequired[Optional[str]]
 
 
-class WorkflowDefinitionFlowSteps10(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
+class WorkflowDefinitionFlowSteps2TemplateHeaderMedia(TypedDict, closed=True):
+    file_name: NotRequired[str]
+    mime_type: NotRequired[str]
+    size: NotRequired[float]
+    attachment_id: NotRequired[str]
 
+
+class WorkflowDefinitionFlowSteps2TemplateParameters(TypedDict, closed=True):
+    text: NotRequired[str]
+
+
+class WorkflowDefinitionFlowSteps2Template(TypedDict, closed=True):
+    id: NotRequired[str]
+    next: NotRequired[Optional[str]]
+    kind: NotRequired[Literal["send_whatsapp_template"]]
+    channel_id: NotRequired[str]
+    template_id: NotRequired[str]
+    template_name: NotRequired[str]
+    language: NotRequired[str]
+    header_media: NotRequired[WorkflowDefinitionFlowSteps2TemplateHeaderMedia]
+    parameters: NotRequired[Dict[str, Union[Literal["appointment_start", "branch_name", "customer_first_name"], WorkflowDefinitionFlowSteps2TemplateParameters]]]
+
+
+class WorkflowDefinitionFlowSteps2(TypedDict, closed=True):
+    template: NotRequired[WorkflowDefinitionFlowSteps2Template]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["decline_call"]
-    text: str
-    """
-    In a `call_received` workflow: Ricky rejects the call and sends this text to the caller's WhatsApp chat.
-    """
+    kind: Literal["send_whatsapp_template"]
+    next: NotRequired[Optional[str]]
 
 
-class WorkflowDefinitionFlowSteps11(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
+class WorkflowDefinitionFlowSteps3Choice(TypedDict, closed=True):
+    id: NotRequired[str]
+    label: NotRequired[str]
+    next: NotRequired[Optional[str]]
 
+
+class WorkflowDefinitionFlowSteps3(TypedDict, closed=True):
+    text: NotRequired[str]
+    answer_key: NotRequired[str]
+    choices: NotRequired[List[WorkflowDefinitionFlowSteps3Choice]]
+    timeout_seconds: NotRequired[float]
+    on_invalid: NotRequired[Optional[str]]
+    on_timeout: NotRequired[Optional[str]]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
+    kind: Literal["ask_question"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps5(TypedDict, closed=True):
+    seconds: NotRequired[float]
+    id: str
+    kind: Literal["wait"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps6(TypedDict, closed=True):
+    user_id: NotRequired[str]
+    user_ids: NotRequired[List[str]]
+    target: NotRequired[Literal["message_sender"]]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["assign_user"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps7(TypedDict, closed=True):
+    agent_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["assign_agent"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps8(TypedDict, closed=True):
+    only_if_opened_by_send: NotRequired[bool]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["close_conversation"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps9(TypedDict, closed=True):
+    agent_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
     kind: Literal["turn_on_ai"]
-    agent_id: str
-    """
-    Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
-    """
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps10(TypedDict, closed=True):
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
-
-
-class WorkflowDefinitionFlowSteps12(TypedDict):
-    """
-    Turns the AI off in the conversation, whoever turned it on.
-    """
-
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
     kind: Literal["turn_off_ai"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps11(TypedDict, closed=True):
+    agent_id: NotRequired[str]
+    id: str
+    kind: Literal["answer_call"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps12(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
+    kind: Literal["decline_call"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps13(TypedDict, closed=True):
+    tag_id: NotRequired[str]
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
-
-
-class WorkflowDefinitionFlowSteps13(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
+    kind: Literal["add_contact_tag"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps14(TypedDict, closed=True):
+    tag_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["remove_contact_tag"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps15Change(TypedDict, closed=True):
+    kind: Literal["set"]
+    value: NotRequired[Union[str, float, bool, List[str]]]
+
+
+class WorkflowDefinitionFlowSteps15Change1(TypedDict, closed=True):
+    kind: Literal["clear"]
+
+
+class WorkflowDefinitionFlowSteps15(TypedDict, closed=True):
+    field_definition_id: NotRequired[str]
+    change: NotRequired[Union[WorkflowDefinitionFlowSteps15Change, WorkflowDefinitionFlowSteps15Change1]]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["set_contact_field"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps16(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["clear_assignee"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps17(TypedDict, closed=True):
+    text: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["add_internal_note"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps18Header(TypedDict, closed=True):
+    name: str
+    value: str
+
+
+class WorkflowDefinitionFlowSteps18SecretHeader(TypedDict, closed=True):
+    name: str
+    secret_ref: NotRequired[str]
+    value: NotRequired[str]
+
+
+class WorkflowDefinitionFlowSteps18SaveResponseItem(TypedDict, closed=True):
+    path: str
+    answer_key: str
+
+
+class WorkflowDefinitionFlowSteps18(TypedDict, closed=True):
+    method: NotRequired[Literal["GET", "POST", "PUT", "PATCH", "DELETE"]]
+    url: NotRequired[str]
+    headers: NotRequired[List[WorkflowDefinitionFlowSteps18Header]]
+    secret_headers: NotRequired[List[WorkflowDefinitionFlowSteps18SecretHeader]]
+    body: NotRequired[Optional[str]]
+    timeout_seconds: NotRequired[float]
+    save_response: NotRequired[List[WorkflowDefinitionFlowSteps18SaveResponseItem]]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_http_request"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps19(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["reopen_conversation"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps20(TypedDict, closed=True):
+    file_id: NotRequired[str]
+    caption: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_file"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDefinitionFlowSteps21(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
     kind: Literal["reply_comment_public"]
-    text: str
-    """
-    Text sent to the contact.
-    """
+    next: NotRequired[Optional[str]]
 
 
-class WorkflowDefinitionFlowSteps14(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+class WorkflowDefinitionFlowSteps22(TypedDict, closed=True):
+    text: NotRequired[str]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
     kind: Literal["send_comment_private_reply"]
-    text: str
-    """
-    Text sent to the contact.
-    """
-
-
-class WorkflowDefinition1Trigger(TypedDict):
-    kind: Literal["daily"]
-    time: str
-    """
-    Time of day it runs, `HH:MM`.
-    """
-    timezone: str
-    """
-    IANA time zone of `time`.
-    """
-
-
-class WorkflowDefinition1Source(TypedDict):
-    """
-    Who it messages: the recipients its connected source lists for the day, with that source’s settings.
-    """
-
-    kind: str
-    """
-    The connected source the recipients come from, as the workflow catalog names it: a source of appointments or of birthdays.
-    """
-    days_ahead: NotRequired[int]
-    """
-    Appointment sources: days before the appointment it reminds.
-    """
-    appointment_states: NotRequired[Optional[List[str]]]
-    """
-    Appointment sources: the states it reminds, as the source stores them; null for every state.
-    """
-    requested_by: NotRequired[Optional[str]]
-    """
-    Sources that record who requested an appointment: the requester an appointment must carry to be reminded, compared trimmed and case-insensitive; null reminds every appointment of the day.
-    """
-
-
-class WorkflowDefinition1Template(TypedDict):
-    channel_id: str
-    """
-    WhatsApp channel it sends from.
-    """
-    template_id: str
-    """
-    Template ID at Meta.
-    """
-    template_name: str
-    """
-    Template name.
-    """
-    language: str
-    """
-    Template language code.
-    """
-    parameters: Dict[str, Literal["appointment_start", "branch_name", "customer_first_name"]]
-    """
-    Value each template variable takes.
-    """
-    has_header_image: bool
-    """
-    Whether an image is stored for the header.
-    """
-
-
-class WorkflowDefinition1(TypedDict):
-    """
-    Sends a WhatsApp template every day to the recipients of a connected source. Created and edited in Ricky; the API reads, activates, pauses and deletes it.
-    """
-
-    trigger: WorkflowDefinition1Trigger
-    source: WorkflowDefinition1Source
-    """
-    Who it messages: the recipients its connected source lists for the day, with that source’s settings.
-    """
-    close_after_send: NotRequired[bool]
-    """
-    Close only when this send opened the conversation and no later message arrived.
-    """
-    template: WorkflowDefinition1Template
+    next: NotRequired[Optional[str]]
 
 
 class WorkflowExecution(TypedDict):
@@ -4670,6 +4193,29 @@ class WhatsAppNumber(TypedDict):
     business_profile: WhatsAppNumberBusinessProfile
     """
     The business profile customers see on WhatsApp, as Ricky last read it from Meta.
+    """
+
+
+class WorkflowHeaderFile(TypedDict):
+    """
+    A stored header file. Send these four fields as a template step’s `header_media`; the step’s template must have a header of the same kind (image, video or document).
+    """
+
+    attachment_id: str
+    """
+    The file in a template step’s `header_media.attachment_id`.
+    """
+    file_name: str
+    """
+    Name kept for the file.
+    """
+    mime_type: str
+    """
+    Media type of the file, as Ricky stored it.
+    """
+    size: int
+    """
+    Size of the stored file in bytes.
     """
 
 
@@ -5467,9 +5013,9 @@ class WorkflowMutationWorkflowMutation(TypedDict):
     """
     Display name.
     """
-    status: Literal["draft", "active", "paused"]
+    status: Literal["active", "paused"]
     """
-    `draft` until activated; `paused` runs nothing new; `active` runs.
+    `paused` runs nothing new; `active` runs on matching events.
     """
     updated_at: str
     """
@@ -6719,1441 +6265,692 @@ class UploadWorkflowHeaderMedia(TypedDict, closed=True):
     """
 
 
-class BusinessHoursInputDaysMondayItem(TypedDict, closed=True):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursInputDaysTuesdayItem(TypedDict, closed=True):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursInputDaysWednesdayItem(TypedDict, closed=True):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursInputDaysThursdayItem(TypedDict, closed=True):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursInputDaysFridayItem(TypedDict, closed=True):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursInputDaysSaturdayItem(TypedDict, closed=True):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursInputDaysSundayItem(TypedDict, closed=True):
-    start: str
-    """
-    Opens, `HH:MM`.
-    """
-    end: str
-    """
-    Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-    """
-
-
-class BusinessHoursInputDays(TypedDict, closed=True):
-    """
-    Open ranges of each weekday, in `timezone`; a range never crosses midnight. A day left out of a request is closed. When sent, `start`, `end` and `weekdays` are ignored.
-    """
-
-    monday: NotRequired[List[BusinessHoursInputDaysMondayItem]]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    tuesday: NotRequired[List[BusinessHoursInputDaysTuesdayItem]]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    wednesday: NotRequired[List[BusinessHoursInputDaysWednesdayItem]]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    thursday: NotRequired[List[BusinessHoursInputDaysThursdayItem]]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    friday: NotRequired[List[BusinessHoursInputDaysFridayItem]]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    saturday: NotRequired[List[BusinessHoursInputDaysSaturdayItem]]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-    sunday: NotRequired[List[BusinessHoursInputDaysSundayItem]]
-    """
-    Up to 3 ranges in order; empty when closed that day.
-    """
-
-
-BusinessHoursInputClosedDate: TypeAlias = str
-
-
-BusinessHoursInputWeekday: TypeAlias = int
-
-
-class BusinessHoursInput(TypedDict, closed=True):
-    timezone: str
-    """
-    IANA time zone, for example `America/Panama`.
-    """
-    days: NotRequired[BusinessHoursInputDays]
-    """
-    Open ranges of each weekday, in `timezone`; a range never crosses midnight. A day left out of a request is closed. When sent, `start`, `end` and `weekdays` are ignored.
-    """
-    closed_dates: NotRequired[List[BusinessHoursInputClosedDate]]
-    """
-    Local dates closed whatever the weekday says, such as holidays, `YYYY-MM-DD`.
-    """
-    start: NotRequired[str]
-    """
-    Deprecated, read `days`: opening time when every open day has the same hours; otherwise the earliest opening of the week.
-    """
-    end: NotRequired[str]
-    """
-    Deprecated, read `days`: closing time when every open day has the same hours (before `start` when they cross midnight); otherwise the latest closing of the week.
-    """
-    weekdays: NotRequired[List[BusinessHoursInputWeekday]]
-    """
-    Deprecated, read `days`: open days, 0 for Sunday to 6 for Saturday.
-    """
-
-
-class ConditionInputConditionInputValues(TypedDict, closed=True):
-    kind: Literal["person"]
-    user_id: str
-    """
-    A member. See `GET /members`.
-    """
-
-
-class ConditionInputConditionInputValues1(TypedDict, closed=True):
-    kind: Literal["agent"]
-    agent_id: str
-    """
-    An AI agent.
-    """
-
-
-class ConditionInputConditionInputValues2(TypedDict, closed=True):
-    kind: Literal["nobody"]
-
-
-class ConditionInputConditionInput(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["assignee"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Union[ConditionInputConditionInputValues, ConditionInputConditionInputValues1, ConditionInputConditionInputValues2]]
-    """
-    Who has the conversation: a member, an agent or nobody.
-    """
-
-
-class ConditionInputConditionInput1(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["conversation_status"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Literal["open", "closed"]]
-    """
-    Open or closed.
-    """
-
-
-class ConditionInputConditionInput2(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["ai"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Literal["on", "off"]]
-    """
-    `on` while an AI agent answers the conversation, as its assignee or with the AI on in it.
-    """
-
-
-class ConditionInputConditionInput3(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["channel"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[str]
-    """
-    Channels. See `GET /channels`.
-    """
-
-
-class ConditionInputConditionInput4(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["time"]
-    operator: Literal["within", "outside"]
-    """
-    Whether the moment of evaluation is within the hours or outside them.
-    """
-    business_hours: BusinessHoursInput
-
-
-class ConditionInputConditionInput5(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["message_first"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` when the contact wrote first in the conversation, before any message from the business.
-    """
-
-
-class ConditionInputConditionInput6(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["message_type"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Literal["text", "button", "image", "audio", "video", "document", "location", "sticker", "other"]]
-    """
-    The kind of message; `button` is a tapped button or list option on any channel.
-    """
-
-
-class ConditionInputConditionInput7(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["message_text"]
-    operator: Literal["contains", "not_contains"]
-    value: str
-    """
-    Compared ignoring case, accents and repeated spaces.
-    """
-
-
-class ConditionInputConditionInput8(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["message_sender"]
-    operator: Literal["is", "is_not"]
-    """
-    `is` holds for any of `values`; `is_not` for none.
-    """
-    values: List[Literal["person", "ai", "automation", "broadcast", "external_app"]]
-    """
-    Who sent the message: `person` (the team), `ai` (an AI agent and its tools), `automation` (a workflow), `broadcast` or `external_app` (another app connected to the channel).
-    """
-
-
-class ConditionInputConditionInput9(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["compare"]
-    field: Literal["variable"]
-    name: str
-    """
-    The `answer_key` an earlier `ask_question` step saved.
-    """
-    operator: Literal["is", "is_not", "contains", "not_contains", "exists", "not_exists"]
-    value: NotRequired[str]
-    """
-    Compared ignoring case and accents; absent for `exists` and `not_exists`.
-    """
-
-
-class UploadWorkflowHeaderFile(TypedDict, closed=True):
-    """
-    A file for the header of a WhatsApp template step.
-    """
-
-    url: str
-    """
-    Public HTTPS address Ricky downloads the file from. It must not redirect or resolve to a private address. Its `Content-Type` must be a JPEG or PNG image (up to 5 MB), an MP4 or 3GP video (up to 16 MB), or a PDF or Office document (up to 100 MB), as WhatsApp accepts in a template header, and the file’s first bytes must be of that type.
-    """
-    file_name: NotRequired[str]
-    """
-    Name to keep for the file; defaults to the last part of the URL when it looks like a file name (letters, digits, `.`, `_` or `-`, and an extension), else `header`.
-    """
-
-
-class CreateWorkflowDefinitionCondition(TypedDict, closed=True):
-    """
-    Deprecated: read as a `time` comparison, `within` or `outside`.
-    """
-
-    kind: Literal["inside_business_hours"]
-    business_hours: BusinessHoursInput
-
-
-class CreateWorkflowDefinitionCondition1(TypedDict, closed=True):
-    """
-    Deprecated: read as a `time` comparison, `within` or `outside`.
-    """
-
-    kind: Literal["outside_business_hours"]
-    business_hours: BusinessHoursInput
-
-
-CreateWorkflowDefinitionScheduleTimeWeekday: TypeAlias = int
-
-
-class CreateWorkflowDefinitionScheduleTime(TypedDict, closed=True):
-    time: str
-    """
-    Quarter hour it runs, `HH:MM`.
-    """
-    weekdays: List[CreateWorkflowDefinitionScheduleTimeWeekday]
-    """
-    Days it runs at that time, 0 for Sunday to 6 for Saturday.
-    """
-
-
-class CreateWorkflowDefinitionSchedule(TypedDict, closed=True):
-    """
-    When a `schedule` workflow runs; required for it and only for it.
-    """
-
-    timezone: str
-    """
-    IANA time zone of every time.
-    """
-    times: List[CreateWorkflowDefinitionScheduleTime]
-    """
-    Each time and its days; each time of each day at most once.
-    """
-
-
-class CreateWorkflowDefinitionMessageFilters(TypedDict, closed=True):
-    """
-    Deprecated, requests only: read as `condition` comparisons on `message_first`, `assignee` (nobody) and `message_type` (not `button`).
-    """
-
-    first_message: NotRequired[bool]
-    """
-    Match the contact writing first, before any message from the business, OR only_unassigned. Neither selected matches every message.
-    """
-    only_unassigned: bool
-    """
-    Match while nobody has the conversation; OR first_message when selected.
-    """
-    skip_buttons: bool
-    """
-    Not when the customer taps a button.
-    """
-
-
-class CreateWorkflowDefinitionSentMessageFilters(TypedDict, closed=True):
-    """
-    Deprecated, requests only: read as `condition` comparisons on `message_sender` and `message_text`.
-    """
-
-    senders: List[Literal["person", "ai", "automation", "broadcast", "external_app"]]
-    """
-    Who sent it: `person` (the team), `ai` (an AI agent, including its tools), `automation` (a workflow), `broadcast`, or `external_app` (another app connected to the channel). Each at most once.
-    """
-    text_contains: NotRequired[str]
-    """
-    Only when the message contains this text, ignoring case, accents and repeated spaces.
-    """
-
-
-CreateWorkflowDefinitionAtTimeWeekday: TypeAlias = int
-
-
-class CreateWorkflowDefinitionAtTime(TypedDict, closed=True):
-    """
-    Deprecated, requests only: an `at_time` workflow is read as `schedule` with this one time.
-    """
-
-    time: str
-    """
-    Quarter hour it runs, `HH:MM`.
-    """
-    timezone: str
-    """
-    IANA time zone of `time` and `weekdays`.
-    """
-    weekdays: List[CreateWorkflowDefinitionAtTimeWeekday]
-    """
-    Days it runs, 0 for Sunday to 6 for Saturday. Each at most once.
-    """
-
-
-class CreateWorkflowDefinitionConversationFilters(TypedDict, closed=True):
-    """
-    Deprecated, requests only: read as `condition` comparisons on `assignee` and `conversation_status`.
-    """
-
-    assigned_user_ids: NotRequired[List[str]]
-    """
-    Members the conversation is assigned to. Required for `at_time`; omitted on `conversation_assigned`, any member. See `GET /members`.
-    """
-    only_open: bool
-    """
-    Only open conversations.
-    """
+class CreateWorkflowDefinitionTriggersConfigAudience(TypedDict, closed=True):
+    kind: Literal["conversations"]
+
+
+class CreateWorkflowDefinitionTriggersConfigAudience1(TypedDict, closed=True):
+    kind: Literal["conversations"]
+    selection: Literal["all"]
+
+
+class CreateWorkflowDefinitionTriggersConfigAudience3(TypedDict, closed=True):
+    kind: Literal["connector"]
+    source_id: NotRequired[str]
+    parameters: NotRequired[Dict[str, Any]]
+
+
+class CreateWorkflowDefinitionTriggersConfigTime(TypedDict, closed=True):
+    time: NotRequired[str]
+    weekdays: NotRequired[List[float]]
+
+
+class CreateWorkflowDefinitionTriggers1(TypedDict, closed=True):
+    kind: Literal["call_received"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers2(TypedDict, closed=True):
+    kind: Literal["conversation_assigned"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers3Config(TypedDict, closed=True):
+    inactivity_seconds: NotRequired[float]
+
+
+class CreateWorkflowDefinitionTriggers3(TypedDict, closed=True):
+    kind: Literal["conversation_inactive"]
+    config: CreateWorkflowDefinitionTriggers3Config
+
+
+class CreateWorkflowDefinitionTriggers4(TypedDict, closed=True):
+    kind: Literal["conversation_opened"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers5(TypedDict, closed=True):
+    kind: Literal["first_message_received"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers6(TypedDict, closed=True):
+    kind: Literal["message_received"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers7(TypedDict, closed=True):
+    kind: Literal["message_sent"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers8Config(TypedDict, closed=True):
+    inactivity_seconds: NotRequired[float]
+
+
+class CreateWorkflowDefinitionTriggers8(TypedDict, closed=True):
+    kind: Literal["team_message_unanswered"]
+    config: CreateWorkflowDefinitionTriggers8Config
+
+
+class CreateWorkflowDefinitionTriggers9(TypedDict, closed=True):
+    kind: Literal["outbound_message_sent"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers10(TypedDict, closed=True):
+    kind: Literal["assignee_changed"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers11(TypedDict, closed=True):
+    kind: Literal["conversation_opening"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers12(TypedDict, closed=True):
+    kind: Literal["conversation_closed"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers13(TypedDict, closed=True):
+    kind: Literal["conversation_reopened"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers14(TypedDict, closed=True):
+    kind: Literal["call_ended"]
+    config: Dict[str, Any]
+
+
+class CreateWorkflowDefinitionTriggers15Config(TypedDict, closed=True):
+    channel_id: NotRequired[str]
+    post_external_id: NotRequired[str]
+    keywords: NotRequired[List[str]]
+
+
+class CreateWorkflowDefinitionTriggers15(TypedDict, closed=True):
+    kind: Literal["post_comment"]
+    config: CreateWorkflowDefinitionTriggers15Config
 
 
 class CreateWorkflowDefinitionFlowSteps(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["send_message"]
-    text: str
-    """
-    Text sent to the contact.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
-    """
-
-
-class CreateWorkflowDefinitionFlowSteps1Choice(TypedDict, closed=True):
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    label: str
-    """
-    Button text, up to 20 characters.
-    """
-    next: Optional[str]
-    """
-    Step to run when the contact picks it.
-    """
+    kind: Literal["end"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps1(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["ask_question"]
-    text: str
-    """
-    Text sent to the contact.
-    """
-    answer_key: str
-    """
-    Name the answer is kept under, for a later `decision` to compare as a `variable`.
-    """
-    choices: List[CreateWorkflowDefinitionFlowSteps1Choice]
-    """
-    Buttons or list options, WhatsApp only. Empty for a free-text answer, which goes to `next`.
-    """
-    timeout_seconds: int
-    """
-    How long to wait for the answer, up to 7 days.
-    """
-    on_timeout: Optional[str]
-    """
-    Step to run when no answer arrives in time.
-    """
-    on_invalid: Optional[str]
-    """
-    Step to run when the answer matches no option.
-    """
+    text: NotRequired[str]
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    id: str
+    kind: Literal["send_message"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps2TemplateHeaderMedia(TypedDict, closed=True):
+    file_name: NotRequired[str]
+    mime_type: NotRequired[str]
+    size: NotRequired[float]
+    attachment_id: NotRequired[str]
+
+
+class CreateWorkflowDefinitionFlowSteps2TemplateParameters(TypedDict, closed=True):
+    text: NotRequired[str]
+
+
+class CreateWorkflowDefinitionFlowSteps2Template(TypedDict, closed=True):
+    id: NotRequired[str]
+    next: NotRequired[Optional[str]]
+    kind: NotRequired[Literal["send_whatsapp_template"]]
+    channel_id: NotRequired[str]
+    template_id: NotRequired[str]
+    template_name: NotRequired[str]
+    language: NotRequired[str]
+    header_media: NotRequired[CreateWorkflowDefinitionFlowSteps2TemplateHeaderMedia]
+    parameters: NotRequired[Dict[str, Union[Literal["appointment_start", "branch_name", "customer_first_name"], CreateWorkflowDefinitionFlowSteps2TemplateParameters]]]
+
+
+class CreateWorkflowDefinitionFlowSteps2(TypedDict, closed=True):
+    template: NotRequired[CreateWorkflowDefinitionFlowSteps2Template]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_whatsapp_template"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps3Choice(TypedDict, closed=True):
+    id: NotRequired[str]
+    label: NotRequired[str]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps3(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["branch"]
+    text: NotRequired[str]
     answer_key: NotRequired[str]
-    """
-    Name the answer is kept under, for a later `decision` to compare as a `variable`.
-    """
-    operator: NotRequired[Literal["equals", "contains", "exists"]]
-    """
-    How the answer is compared. With `answer_key` and `value`.
-    """
-    value: NotRequired[str]
-    """
-    Value compared with the answer.
-    """
-    business_hours: NotRequired[BusinessHoursInput]
-    """
-    Holds while the business is open at the moment the step runs. Send it instead of `answer_key`, `operator` and `value`.
-    """
-    otherwise: Optional[str]
-    """
-    Step to run when the condition does not hold; `next` when it does.
-    """
-
-
-class CreateWorkflowDefinitionFlowSteps4(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    choices: NotRequired[List[CreateWorkflowDefinitionFlowSteps3Choice]]
+    timeout_seconds: NotRequired[float]
+    on_invalid: NotRequired[Optional[str]]
+    on_timeout: NotRequired[Optional[str]]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["wait"]
-    seconds: int
-    """
-    Delay, up to 7 days.
-    """
+    kind: Literal["ask_question"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps5(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    seconds: NotRequired[float]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["assign_user"]
-    user_id: str
-    """
-    Member who takes the conversation. See `GET /members`.
-    """
-    user_ids: NotRequired[List[str]]
-    """
-    Members who take new conversations in turn, when there are two or more.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    kind: Literal["wait"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps6(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["assign_agent"]
-    agent_id: str
-    """
-    AI agent that answers the conversation.
-    """
+    user_id: NotRequired[str]
+    user_ids: NotRequired[List[str]]
+    target: NotRequired[Literal["message_sender"]]
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    id: str
+    kind: Literal["assign_user"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps7(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["close_conversation"]
+    agent_id: NotRequired[str]
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    id: str
+    kind: Literal["assign_agent"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps8(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    only_if_opened_by_send: NotRequired[bool]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["end"]
+    kind: Literal["close_conversation"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps9(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    agent_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["answer_call"]
-    agent_id: str
-    """
-    AI agent that answers the call, in a `call_received` workflow. The conversation keeps whoever holds it.
-    """
+    kind: Literal["turn_on_ai"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps10(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["decline_call"]
-    text: str
-    """
-    In a `call_received` workflow: Ricky rejects the call and sends this text to the caller's WhatsApp chat.
-    """
+    kind: Literal["turn_off_ai"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps11(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    agent_id: NotRequired[str]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["turn_on_ai"]
-    agent_id: str
-    """
-    Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    kind: Literal["answer_call"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps12(TypedDict, closed=True):
-    """
-    Turns the AI off in the conversation, whoever turned it on.
-    """
-
+    text: NotRequired[str]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["turn_off_ai"]
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
-
-
-class CreateWorkflowDefinitionFlowSteps13TemplateParameters(TypedDict):
-    text: str
-
-
-class CreateWorkflowDefinitionFlowSteps13TemplateHeaderMedia(TypedDict, closed=True):
-    """
-    The header image, when the template has one.
-    """
-
-    attachment_id: str
-    """
-    A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it.
-    """
-    file_name: str
-    """
-    File name.
-    """
-    mime_type: str
-    """
-    Media type of the file, as Ricky stored it; another is refused.
-    """
-    size: int
-    """
-    Size in bytes, as Ricky stored it; another is refused.
-    """
-
-
-class CreateWorkflowDefinitionFlowSteps13Template(TypedDict, closed=True):
-    channel_id: str
-    """
-    WhatsApp channel it sends from. See `GET /channels`.
-    """
-    template_id: str
-    """
-    Template ID at Meta.
-    """
-    template_name: str
-    """
-    Template name.
-    """
-    language: str
-    """
-    Template language code.
-    """
-    parameters: Dict[str, Union[Literal["customer_first_name"], CreateWorkflowDefinitionFlowSteps13TemplateParameters]]
-    """
-    Value each template variable takes: a contact datum or a fixed `text`.
-    """
-    has_header_image: NotRequired[bool]
-    """
-    `true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.
-    """
-    header_media: NotRequired[CreateWorkflowDefinitionFlowSteps13TemplateHeaderMedia]
-    """
-    The header image, when the template has one.
-    """
+    kind: Literal["decline_call"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps13(TypedDict, closed=True):
-    """
-    Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["send_whatsapp_template"]
-    template: CreateWorkflowDefinitionFlowSteps13Template
+    tag_id: NotRequired[str]
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    id: str
+    kind: Literal["add_contact_tag"]
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlowSteps14(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    tag_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["reply_comment_public"]
-    text: str
-    """
-    Text sent to the contact.
-    """
+    kind: Literal["remove_contact_tag"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps15Change(TypedDict, closed=True):
+    kind: Literal["set"]
+    value: NotRequired[Union[str, float, bool, List[str]]]
+
+
+class CreateWorkflowDefinitionFlowSteps15Change1(TypedDict, closed=True):
+    kind: Literal["clear"]
 
 
 class CreateWorkflowDefinitionFlowSteps15(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    field_definition_id: NotRequired[str]
+    change: NotRequired[Union[CreateWorkflowDefinitionFlowSteps15Change, CreateWorkflowDefinitionFlowSteps15Change1]]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
+    kind: Literal["set_contact_field"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps16(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["clear_assignee"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps17(TypedDict, closed=True):
+    text: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["add_internal_note"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps18Header(TypedDict, closed=True):
+    name: str
+    value: str
+
+
+class CreateWorkflowDefinitionFlowSteps18SecretHeader(TypedDict, closed=True):
+    name: str
+    secret_ref: NotRequired[str]
+    value: NotRequired[str]
+
+
+class CreateWorkflowDefinitionFlowSteps18SaveResponseItem(TypedDict, closed=True):
+    path: str
+    answer_key: str
+
+
+class CreateWorkflowDefinitionFlowSteps18(TypedDict, closed=True):
+    method: NotRequired[Literal["GET", "POST", "PUT", "PATCH", "DELETE"]]
+    url: NotRequired[str]
+    headers: NotRequired[List[CreateWorkflowDefinitionFlowSteps18Header]]
+    secret_headers: NotRequired[List[CreateWorkflowDefinitionFlowSteps18SecretHeader]]
+    body: NotRequired[Optional[str]]
+    timeout_seconds: NotRequired[float]
+    save_response: NotRequired[List[CreateWorkflowDefinitionFlowSteps18SaveResponseItem]]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_http_request"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps19(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["reopen_conversation"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps20(TypedDict, closed=True):
+    file_id: NotRequired[str]
+    caption: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_file"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps21(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
+    kind: Literal["reply_comment_public"]
+    next: NotRequired[Optional[str]]
+
+
+class CreateWorkflowDefinitionFlowSteps22(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
     kind: Literal["send_comment_private_reply"]
-    text: str
-    """
-    Text sent to the contact.
-    """
+    next: NotRequired[Optional[str]]
 
 
-class UpdateWorkflowDefinitionCondition(TypedDict, closed=True):
-    """
-    Deprecated: read as a `time` comparison, `within` or `outside`.
-    """
-
-    kind: Literal["inside_business_hours"]
-    business_hours: BusinessHoursInput
+class UpdateWorkflowDefinitionTriggersConfigAudience(TypedDict, closed=True):
+    kind: Literal["conversations"]
 
 
-class UpdateWorkflowDefinitionCondition1(TypedDict, closed=True):
-    """
-    Deprecated: read as a `time` comparison, `within` or `outside`.
-    """
-
-    kind: Literal["outside_business_hours"]
-    business_hours: BusinessHoursInput
+class UpdateWorkflowDefinitionTriggersConfigAudience1(TypedDict, closed=True):
+    kind: Literal["conversations"]
+    selection: Literal["all"]
 
 
-UpdateWorkflowDefinitionScheduleTimeWeekday: TypeAlias = int
+class UpdateWorkflowDefinitionTriggersConfigAudience3(TypedDict, closed=True):
+    kind: Literal["connector"]
+    source_id: NotRequired[str]
+    parameters: NotRequired[Dict[str, Any]]
 
 
-class UpdateWorkflowDefinitionScheduleTime(TypedDict, closed=True):
-    time: str
-    """
-    Quarter hour it runs, `HH:MM`.
-    """
-    weekdays: List[UpdateWorkflowDefinitionScheduleTimeWeekday]
-    """
-    Days it runs at that time, 0 for Sunday to 6 for Saturday.
-    """
+class UpdateWorkflowDefinitionTriggersConfigTime(TypedDict, closed=True):
+    time: NotRequired[str]
+    weekdays: NotRequired[List[float]]
 
 
-class UpdateWorkflowDefinitionSchedule(TypedDict, closed=True):
-    """
-    When a `schedule` workflow runs; required for it and only for it.
-    """
-
-    timezone: str
-    """
-    IANA time zone of every time.
-    """
-    times: List[UpdateWorkflowDefinitionScheduleTime]
-    """
-    Each time and its days; each time of each day at most once.
-    """
+class UpdateWorkflowDefinitionTriggers1(TypedDict, closed=True):
+    kind: Literal["call_received"]
+    config: Dict[str, Any]
 
 
-class UpdateWorkflowDefinitionMessageFilters(TypedDict, closed=True):
-    """
-    Deprecated, requests only: read as `condition` comparisons on `message_first`, `assignee` (nobody) and `message_type` (not `button`).
-    """
-
-    first_message: NotRequired[bool]
-    """
-    Match the contact writing first, before any message from the business, OR only_unassigned. Neither selected matches every message.
-    """
-    only_unassigned: bool
-    """
-    Match while nobody has the conversation; OR first_message when selected.
-    """
-    skip_buttons: bool
-    """
-    Not when the customer taps a button.
-    """
+class UpdateWorkflowDefinitionTriggers2(TypedDict, closed=True):
+    kind: Literal["conversation_assigned"]
+    config: Dict[str, Any]
 
 
-class UpdateWorkflowDefinitionSentMessageFilters(TypedDict, closed=True):
-    """
-    Deprecated, requests only: read as `condition` comparisons on `message_sender` and `message_text`.
-    """
-
-    senders: List[Literal["person", "ai", "automation", "broadcast", "external_app"]]
-    """
-    Who sent it: `person` (the team), `ai` (an AI agent, including its tools), `automation` (a workflow), `broadcast`, or `external_app` (another app connected to the channel). Each at most once.
-    """
-    text_contains: NotRequired[str]
-    """
-    Only when the message contains this text, ignoring case, accents and repeated spaces.
-    """
+class UpdateWorkflowDefinitionTriggers3Config(TypedDict, closed=True):
+    inactivity_seconds: NotRequired[float]
 
 
-UpdateWorkflowDefinitionAtTimeWeekday: TypeAlias = int
+class UpdateWorkflowDefinitionTriggers3(TypedDict, closed=True):
+    kind: Literal["conversation_inactive"]
+    config: UpdateWorkflowDefinitionTriggers3Config
 
 
-class UpdateWorkflowDefinitionAtTime(TypedDict, closed=True):
-    """
-    Deprecated, requests only: an `at_time` workflow is read as `schedule` with this one time.
-    """
-
-    time: str
-    """
-    Quarter hour it runs, `HH:MM`.
-    """
-    timezone: str
-    """
-    IANA time zone of `time` and `weekdays`.
-    """
-    weekdays: List[UpdateWorkflowDefinitionAtTimeWeekday]
-    """
-    Days it runs, 0 for Sunday to 6 for Saturday. Each at most once.
-    """
+class UpdateWorkflowDefinitionTriggers4(TypedDict, closed=True):
+    kind: Literal["conversation_opened"]
+    config: Dict[str, Any]
 
 
-class UpdateWorkflowDefinitionConversationFilters(TypedDict, closed=True):
-    """
-    Deprecated, requests only: read as `condition` comparisons on `assignee` and `conversation_status`.
-    """
+class UpdateWorkflowDefinitionTriggers5(TypedDict, closed=True):
+    kind: Literal["first_message_received"]
+    config: Dict[str, Any]
 
-    assigned_user_ids: NotRequired[List[str]]
-    """
-    Members the conversation is assigned to. Required for `at_time`; omitted on `conversation_assigned`, any member. See `GET /members`.
-    """
-    only_open: bool
-    """
-    Only open conversations.
-    """
+
+class UpdateWorkflowDefinitionTriggers6(TypedDict, closed=True):
+    kind: Literal["message_received"]
+    config: Dict[str, Any]
+
+
+class UpdateWorkflowDefinitionTriggers7(TypedDict, closed=True):
+    kind: Literal["message_sent"]
+    config: Dict[str, Any]
+
+
+class UpdateWorkflowDefinitionTriggers8Config(TypedDict, closed=True):
+    inactivity_seconds: NotRequired[float]
+
+
+class UpdateWorkflowDefinitionTriggers8(TypedDict, closed=True):
+    kind: Literal["team_message_unanswered"]
+    config: UpdateWorkflowDefinitionTriggers8Config
+
+
+class UpdateWorkflowDefinitionTriggers9(TypedDict, closed=True):
+    kind: Literal["outbound_message_sent"]
+    config: Dict[str, Any]
+
+
+class UpdateWorkflowDefinitionTriggers10(TypedDict, closed=True):
+    kind: Literal["assignee_changed"]
+    config: Dict[str, Any]
+
+
+class UpdateWorkflowDefinitionTriggers11(TypedDict, closed=True):
+    kind: Literal["conversation_opening"]
+    config: Dict[str, Any]
+
+
+class UpdateWorkflowDefinitionTriggers12(TypedDict, closed=True):
+    kind: Literal["conversation_closed"]
+    config: Dict[str, Any]
+
+
+class UpdateWorkflowDefinitionTriggers13(TypedDict, closed=True):
+    kind: Literal["conversation_reopened"]
+    config: Dict[str, Any]
+
+
+class UpdateWorkflowDefinitionTriggers14(TypedDict, closed=True):
+    kind: Literal["call_ended"]
+    config: Dict[str, Any]
+
+
+class UpdateWorkflowDefinitionTriggers15Config(TypedDict, closed=True):
+    channel_id: NotRequired[str]
+    post_external_id: NotRequired[str]
+    keywords: NotRequired[List[str]]
+
+
+class UpdateWorkflowDefinitionTriggers15(TypedDict, closed=True):
+    kind: Literal["post_comment"]
+    config: UpdateWorkflowDefinitionTriggers15Config
 
 
 class UpdateWorkflowDefinitionFlowSteps(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["send_message"]
-    text: str
-    """
-    Text sent to the contact.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
-    """
-
-
-class UpdateWorkflowDefinitionFlowSteps1Choice(TypedDict, closed=True):
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    label: str
-    """
-    Button text, up to 20 characters.
-    """
-    next: Optional[str]
-    """
-    Step to run when the contact picks it.
-    """
+    kind: Literal["end"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps1(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["ask_question"]
-    text: str
-    """
-    Text sent to the contact.
-    """
-    answer_key: str
-    """
-    Name the answer is kept under, for a later `decision` to compare as a `variable`.
-    """
-    choices: List[UpdateWorkflowDefinitionFlowSteps1Choice]
-    """
-    Buttons or list options, WhatsApp only. Empty for a free-text answer, which goes to `next`.
-    """
-    timeout_seconds: int
-    """
-    How long to wait for the answer, up to 7 days.
-    """
-    on_timeout: Optional[str]
-    """
-    Step to run when no answer arrives in time.
-    """
-    on_invalid: Optional[str]
-    """
-    Step to run when the answer matches no option.
-    """
+    text: NotRequired[str]
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    id: str
+    kind: Literal["send_message"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps2TemplateHeaderMedia(TypedDict, closed=True):
+    file_name: NotRequired[str]
+    mime_type: NotRequired[str]
+    size: NotRequired[float]
+    attachment_id: NotRequired[str]
+
+
+class UpdateWorkflowDefinitionFlowSteps2TemplateParameters(TypedDict, closed=True):
+    text: NotRequired[str]
+
+
+class UpdateWorkflowDefinitionFlowSteps2Template(TypedDict, closed=True):
+    id: NotRequired[str]
+    next: NotRequired[Optional[str]]
+    kind: NotRequired[Literal["send_whatsapp_template"]]
+    channel_id: NotRequired[str]
+    template_id: NotRequired[str]
+    template_name: NotRequired[str]
+    language: NotRequired[str]
+    header_media: NotRequired[UpdateWorkflowDefinitionFlowSteps2TemplateHeaderMedia]
+    parameters: NotRequired[Dict[str, Union[Literal["appointment_start", "branch_name", "customer_first_name"], UpdateWorkflowDefinitionFlowSteps2TemplateParameters]]]
+
+
+class UpdateWorkflowDefinitionFlowSteps2(TypedDict, closed=True):
+    template: NotRequired[UpdateWorkflowDefinitionFlowSteps2Template]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_whatsapp_template"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps3Choice(TypedDict, closed=True):
+    id: NotRequired[str]
+    label: NotRequired[str]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps3(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["branch"]
+    text: NotRequired[str]
     answer_key: NotRequired[str]
-    """
-    Name the answer is kept under, for a later `decision` to compare as a `variable`.
-    """
-    operator: NotRequired[Literal["equals", "contains", "exists"]]
-    """
-    How the answer is compared. With `answer_key` and `value`.
-    """
-    value: NotRequired[str]
-    """
-    Value compared with the answer.
-    """
-    business_hours: NotRequired[BusinessHoursInput]
-    """
-    Holds while the business is open at the moment the step runs. Send it instead of `answer_key`, `operator` and `value`.
-    """
-    otherwise: Optional[str]
-    """
-    Step to run when the condition does not hold; `next` when it does.
-    """
-
-
-class UpdateWorkflowDefinitionFlowSteps4(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    choices: NotRequired[List[UpdateWorkflowDefinitionFlowSteps3Choice]]
+    timeout_seconds: NotRequired[float]
+    on_invalid: NotRequired[Optional[str]]
+    on_timeout: NotRequired[Optional[str]]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["wait"]
-    seconds: int
-    """
-    Delay, up to 7 days.
-    """
+    kind: Literal["ask_question"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps5(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    seconds: NotRequired[float]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["assign_user"]
-    user_id: str
-    """
-    Member who takes the conversation. See `GET /members`.
-    """
-    user_ids: NotRequired[List[str]]
-    """
-    Members who take new conversations in turn, when there are two or more.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    kind: Literal["wait"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps6(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["assign_agent"]
-    agent_id: str
-    """
-    AI agent that answers the conversation.
-    """
+    user_id: NotRequired[str]
+    user_ids: NotRequired[List[str]]
+    target: NotRequired[Literal["message_sender"]]
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    id: str
+    kind: Literal["assign_user"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps7(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["close_conversation"]
+    agent_id: NotRequired[str]
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    id: str
+    kind: Literal["assign_agent"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps8(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    only_if_opened_by_send: NotRequired[bool]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["end"]
+    kind: Literal["close_conversation"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps9(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    agent_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["answer_call"]
-    agent_id: str
-    """
-    AI agent that answers the call, in a `call_received` workflow. The conversation keeps whoever holds it.
-    """
+    kind: Literal["turn_on_ai"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps10(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["decline_call"]
-    text: str
-    """
-    In a `call_received` workflow: Ricky rejects the call and sends this text to the caller's WhatsApp chat.
-    """
+    kind: Literal["turn_off_ai"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps11(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    agent_id: NotRequired[str]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["turn_on_ai"]
-    agent_id: str
-    """
-    Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
-    """
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    kind: Literal["answer_call"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps12(TypedDict, closed=True):
-    """
-    Turns the AI off in the conversation, whoever turned it on.
-    """
-
+    text: NotRequired[str]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["turn_off_ai"]
-    on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
-
-
-class UpdateWorkflowDefinitionFlowSteps13TemplateParameters(TypedDict):
-    text: str
-
-
-class UpdateWorkflowDefinitionFlowSteps13TemplateHeaderMedia(TypedDict, closed=True):
-    """
-    The header image, when the template has one.
-    """
-
-    attachment_id: str
-    """
-    A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it.
-    """
-    file_name: str
-    """
-    File name.
-    """
-    mime_type: str
-    """
-    Media type of the file, as Ricky stored it; another is refused.
-    """
-    size: int
-    """
-    Size in bytes, as Ricky stored it; another is refused.
-    """
-
-
-class UpdateWorkflowDefinitionFlowSteps13Template(TypedDict, closed=True):
-    channel_id: str
-    """
-    WhatsApp channel it sends from. See `GET /channels`.
-    """
-    template_id: str
-    """
-    Template ID at Meta.
-    """
-    template_name: str
-    """
-    Template name.
-    """
-    language: str
-    """
-    Template language code.
-    """
-    parameters: Dict[str, Union[Literal["customer_first_name"], UpdateWorkflowDefinitionFlowSteps13TemplateParameters]]
-    """
-    Value each template variable takes: a contact datum or a fixed `text`.
-    """
-    has_header_image: NotRequired[bool]
-    """
-    `true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.
-    """
-    header_media: NotRequired[UpdateWorkflowDefinitionFlowSteps13TemplateHeaderMedia]
-    """
-    The header image, when the template has one.
-    """
+    kind: Literal["decline_call"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps13(TypedDict, closed=True):
-    """
-    Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`.
-    """
-
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["send_whatsapp_template"]
-    template: UpdateWorkflowDefinitionFlowSteps13Template
+    tag_id: NotRequired[str]
     on_failure: NotRequired[Optional[str]]
-    """
-    Step to run when this step fails for good («Si falla»); null ends the run failed.
-    """
+    id: str
+    kind: Literal["add_contact_tag"]
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlowSteps14(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    tag_id: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
-    kind: Literal["reply_comment_public"]
-    text: str
-    """
-    Text sent to the contact.
-    """
+    kind: Literal["remove_contact_tag"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps15Change(TypedDict, closed=True):
+    kind: Literal["set"]
+    value: NotRequired[Union[str, float, bool, List[str]]]
+
+
+class UpdateWorkflowDefinitionFlowSteps15Change1(TypedDict, closed=True):
+    kind: Literal["clear"]
 
 
 class UpdateWorkflowDefinitionFlowSteps15(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+    field_definition_id: NotRequired[str]
+    change: NotRequired[Union[UpdateWorkflowDefinitionFlowSteps15Change, UpdateWorkflowDefinitionFlowSteps15Change1]]
+    on_failure: NotRequired[Optional[str]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
-    next: Optional[str]
-    """
-    Step to run next; null ends the flow.
-    """
+    kind: Literal["set_contact_field"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps16(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["clear_assignee"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps17(TypedDict, closed=True):
+    text: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["add_internal_note"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps18Header(TypedDict, closed=True):
+    name: str
+    value: str
+
+
+class UpdateWorkflowDefinitionFlowSteps18SecretHeader(TypedDict, closed=True):
+    name: str
+    secret_ref: NotRequired[str]
+    value: NotRequired[str]
+
+
+class UpdateWorkflowDefinitionFlowSteps18SaveResponseItem(TypedDict, closed=True):
+    path: str
+    answer_key: str
+
+
+class UpdateWorkflowDefinitionFlowSteps18(TypedDict, closed=True):
+    method: NotRequired[Literal["GET", "POST", "PUT", "PATCH", "DELETE"]]
+    url: NotRequired[str]
+    headers: NotRequired[List[UpdateWorkflowDefinitionFlowSteps18Header]]
+    secret_headers: NotRequired[List[UpdateWorkflowDefinitionFlowSteps18SecretHeader]]
+    body: NotRequired[Optional[str]]
+    timeout_seconds: NotRequired[float]
+    save_response: NotRequired[List[UpdateWorkflowDefinitionFlowSteps18SaveResponseItem]]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_http_request"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps19(TypedDict, closed=True):
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["reopen_conversation"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps20(TypedDict, closed=True):
+    file_id: NotRequired[str]
+    caption: NotRequired[str]
+    on_failure: NotRequired[Optional[str]]
+    id: str
+    kind: Literal["send_file"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps21(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
+    kind: Literal["reply_comment_public"]
+    next: NotRequired[Optional[str]]
+
+
+class UpdateWorkflowDefinitionFlowSteps22(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
     kind: Literal["send_comment_private_reply"]
-    text: str
-    """
-    Text sent to the contact.
-    """
+    next: NotRequired[Optional[str]]
 
 
 class CreateTemplateMediaUpload(TypedDict, closed=True):
@@ -8738,6 +7535,21 @@ class UpdateTemplate(TypedDict, closed=True):
     buttons: NotRequired[List[Union[UpdateTemplateButtonQuickReply, UpdateTemplateButtonUrl, UpdateTemplateButtonPhoneNumber]]]
     """
     Quick replies, at most two links and one phone. Quick replies cannot sit between the other buttons.
+    """
+
+
+class UploadWorkflowHeaderFile(TypedDict, closed=True):
+    """
+    A file for the header of a WhatsApp template step.
+    """
+
+    url: str
+    """
+    Public HTTPS address Ricky downloads the file from. It must not redirect or resolve to a private address. Its `Content-Type` must be a JPEG or PNG image (up to 5 MB), an MP4 or 3GP video (up to 16 MB), or a PDF or Office document (up to 100 MB), as WhatsApp accepts in a template header, and the file’s first bytes must be of that type.
+    """
+    file_name: NotRequired[str]
+    """
+    Name to keep for the file; defaults to the last part of the URL when it looks like a file name (letters, digits, `.`, `_` or `-`, and an extension), else `header`.
     """
 
 
@@ -9458,108 +8270,60 @@ class WorkflowPublicationStatusInput(TypedDict, closed=True):
     status: Literal["active", "paused"]
 
 
-class ConditionCondition10(TypedDict):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["all", "any"]
-    """
-    `all` holds when every condition holds; `any` when at least one does.
-    """
-    conditions: List[Condition]
-    """
-    Comparisons or groups, three levels deep at most.
-    """
+class WorkflowDefinitionTriggersConfigAudience2(TypedDict, closed=True):
+    kind: Literal["conversations"]
+    selection: Literal["matching"]
+    condition: NotRequired[WorkflowV2DraftCondition]
 
 
-Condition: TypeAlias = Union[
-    Union[ConditionCondition, ConditionCondition1, ConditionCondition2, ConditionCondition3, ConditionCondition4, ConditionCondition5, ConditionCondition6, ConditionCondition7, ConditionCondition8, ConditionCondition9],
-    ConditionCondition10,
-]
-"""
-A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-"""
+class WorkflowDefinitionTriggersConfig(TypedDict, closed=True):
+    audience: NotRequired[Union[Union[WorkflowDefinitionTriggersConfigAudience, WorkflowDefinitionTriggersConfigAudience1, WorkflowDefinitionTriggersConfigAudience2], WorkflowDefinitionTriggersConfigAudience3]]
+    times: NotRequired[List[WorkflowDefinitionTriggersConfigTime]]
+    timezone: NotRequired[str]
 
 
-class WorkflowDefinitionFlowSteps3Branch(TypedDict):
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
+class WorkflowDefinitionTriggers(TypedDict, closed=True):
+    kind: Literal["schedule"]
+    config: WorkflowDefinitionTriggersConfig
+
+
+class WorkflowDefinitionFlowSteps4Branch(TypedDict, closed=True):
+    id: NotRequired[str]
     name: NotRequired[str]
-    """
-    Optional branch name, unique within the decision. The editor numbers unnamed branches. The fallback names “Si no”, “Otherwise”, “If none match”, “Si ninguna coincide” are reserved. Comparison ignores case and surrounding whitespace.
-    """
-    condition: Condition
-    next: Optional[str]
-    """
-    Step to run when this branch is the first whose condition holds.
-    """
+    condition: NotRequired[WorkflowV2DraftCondition]
+    next: NotRequired[Optional[str]]
 
 
-class WorkflowDefinitionFlowSteps3(TypedDict):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+class WorkflowDefinitionFlowSteps4(TypedDict, closed=True):
+    branches: NotRequired[List[WorkflowDefinitionFlowSteps4Branch]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
     kind: Literal["decision"]
-    branches: List[WorkflowDefinitionFlowSteps3Branch]
-    """
-    Branches in the order they are checked; the first that holds is taken.
-    """
-    next: Optional[str]
-    """
-    Step to run when no branch holds («Si no»); null ends the flow.
-    """
+    next: NotRequired[Optional[str]]
 
 
-class WorkflowDefinitionFlow(TypedDict):
-    """
-    The steps and how they connect.
-    """
-
-    entry: str
-    """
-    ID of the first step.
-    """
-    steps: List[Union[WorkflowDefinitionFlowSteps, WorkflowDefinitionFlowSteps1, WorkflowDefinitionFlowSteps2, WorkflowDefinitionFlowSteps3, WorkflowDefinitionFlowSteps4, WorkflowDefinitionFlowSteps5, WorkflowDefinitionFlowSteps6, WorkflowDefinitionFlowSteps7, WorkflowDefinitionFlowSteps8, WorkflowDefinitionFlowSteps9, WorkflowDefinitionFlowSteps10, WorkflowDefinitionFlowSteps11, WorkflowDefinitionFlowSteps12, WorkflowDefinitionFlowSteps13, WorkflowDefinitionFlowSteps14]]
+class WorkflowDefinitionFlow(TypedDict, closed=True):
+    entry: NotRequired[str]
+    steps: NotRequired[List[Union[WorkflowDefinitionFlowSteps, WorkflowDefinitionFlowSteps1, WorkflowDefinitionFlowSteps2, WorkflowDefinitionFlowSteps3, WorkflowDefinitionFlowSteps4, WorkflowDefinitionFlowSteps5, WorkflowDefinitionFlowSteps6, WorkflowDefinitionFlowSteps7, WorkflowDefinitionFlowSteps8, WorkflowDefinitionFlowSteps9, WorkflowDefinitionFlowSteps10, WorkflowDefinitionFlowSteps11, WorkflowDefinitionFlowSteps12, WorkflowDefinitionFlowSteps13, WorkflowDefinitionFlowSteps14, WorkflowDefinitionFlowSteps15, WorkflowDefinitionFlowSteps16, WorkflowDefinitionFlowSteps17, WorkflowDefinitionFlowSteps18, WorkflowDefinitionFlowSteps19, WorkflowDefinitionFlowSteps20, WorkflowDefinitionFlowSteps21, WorkflowDefinitionFlowSteps22]]]
 
 
-class WorkflowDefinition(TypedDict):
+class WorkflowDefinition(TypedDict, closed=True):
     """
-    Reacts to a conversation with messages, questions, decisions, waits and assignments.
+    Published format-2 workflow definition: triggers, condition and steps.
     """
 
-    trigger: Literal["conversation_opened", "first_message_received", "message_received", "message_sent", "conversation_inactive", "team_message_unanswered", "schedule", "conversation_assigned", "call_received"]
+    format: Literal[2]
+    triggers: List[Union[WorkflowDefinitionTriggers, WorkflowDefinitionTriggers1, WorkflowDefinitionTriggers2, WorkflowDefinitionTriggers3, WorkflowDefinitionTriggers4, WorkflowDefinitionTriggers5, WorkflowDefinitionTriggers6, WorkflowDefinitionTriggers7, WorkflowDefinitionTriggers8, WorkflowDefinitionTriggers9, WorkflowDefinitionTriggers10, WorkflowDefinitionTriggers11, WorkflowDefinitionTriggers12, WorkflowDefinitionTriggers13, WorkflowDefinitionTriggers14, WorkflowDefinitionTriggers15]]
+    condition: NotRequired[Optional[WorkflowV2DraftCondition]]
+    flow: NotRequired[WorkflowDefinitionFlow]
+    exit_conditions: NotRequired[List[Literal["contact_wrote", "person_wrote", "conversation_closed", "conversation_reassigned"]]]
     """
-    The event that starts the workflow; `condition` decides whether that occurrence runs it. `conversation_opened` runs when a conversation opens; `first_message_received` when the contact writes first in a conversation, before any message from the business; `message_received` on every incoming message; `message_sent` within 15 minutes of an outgoing message, unless the contact replied first; `conversation_inactive` and `team_message_unanswered` after `inactivity_seconds`. `schedule` runs at each of its `schedule.times` on each conversation assigned then to a member its `condition` names with `assignee` `is`, which it requires. `conversation_assigned` runs when a conversation is assigned to a member; the assignment an AI handoff makes does not run it. Both take only `turn_on_ai`, `turn_off_ai`, `decision` and `end` steps, and only they take `turn_on_ai` and `turn_off_ai`. `call_received` decides who answers a WhatsApp call on the WhatsApp numbers with AI calls on that its `condition` names: its flow takes only `answer_call`, `decline_call` and `decision`s on `channel` and `time`, and the first active one that reaches a call step, in most recently published order, decides, over whoever holds the conversation.
-    """
-    condition: Optional[Condition]
-    """
-    Whether an occurrence of the trigger runs the workflow; null runs every occurrence on every channel.
-    """
-    schedule: NotRequired[WorkflowDefinitionSchedule]
-    """
-    When a `schedule` workflow runs; required for it and only for it.
-    """
-    inactivity_seconds: NotRequired[int]
-    """
-    Seconds without activity before starting the flow: since the last team reply for team_message_unanswered, or the last message or reaction from either side for conversation_inactive.
-    """
-    flow: WorkflowDefinitionFlow
-    """
-    The steps and how they connect.
+    What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
     """
 
 
 class Workflow(TypedDict):
     """
-    An automation Ricky runs for the organization.
+    A published automation Ricky runs for the organization.
     """
 
     id: str
@@ -9570,15 +8334,22 @@ class Workflow(TypedDict):
     """
     Display name.
     """
-    status: Literal["draft", "active", "paused"]
+    status: Literal["active", "paused"]
     """
-    `draft` until activated; `paused` runs nothing new; `active` runs.
+    `paused` runs nothing new; `active` runs on matching events.
     """
-    type: Literal["conversation", "scheduled"]
+    head_id: str
     """
-    Which `definition` it has: a conversation flow or a daily template.
+    Published version ID.
     """
-    definition: Union[WorkflowDefinition, WorkflowDefinition1]
+    number: int
+    """
+    Published version number.
+    """
+    definition: WorkflowDefinition
+    """
+    Published format-2 workflow definition: triggers, condition and steps.
+    """
     updated_at: str
     """
     Last change to the workflow.
@@ -9762,128 +8533,60 @@ class WorkflowPublication(TypedDict):
 WorkflowMutation: TypeAlias = Union[Workflow, WorkflowMutationWorkflowMutation]
 
 
-class ConditionInputConditionInput10(TypedDict, closed=True):
-    """
-    A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-    """
-
-    kind: Literal["all", "any"]
-    """
-    `all` holds when every condition holds; `any` when at least one does.
-    """
-    conditions: List[ConditionInput]
-    """
-    Comparisons or groups, three levels deep at most.
-    """
+class CreateWorkflowDefinitionTriggersConfigAudience2(TypedDict, closed=True):
+    kind: Literal["conversations"]
+    selection: Literal["matching"]
+    condition: NotRequired[WorkflowV2DraftConditionInput]
 
 
-ConditionInput: TypeAlias = Union[
-    Union[ConditionInputConditionInput, ConditionInputConditionInput1, ConditionInputConditionInput2, ConditionInputConditionInput3, ConditionInputConditionInput4, ConditionInputConditionInput5, ConditionInputConditionInput6, ConditionInputConditionInput7, ConditionInputConditionInput8, ConditionInputConditionInput9],
-    ConditionInputConditionInput10,
-]
-"""
-A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
-"""
+class CreateWorkflowDefinitionTriggersConfig(TypedDict, closed=True):
+    audience: NotRequired[Union[Union[CreateWorkflowDefinitionTriggersConfigAudience, CreateWorkflowDefinitionTriggersConfigAudience1, CreateWorkflowDefinitionTriggersConfigAudience2], CreateWorkflowDefinitionTriggersConfigAudience3]]
+    times: NotRequired[List[CreateWorkflowDefinitionTriggersConfigTime]]
+    timezone: NotRequired[str]
 
 
-class CreateWorkflowDefinitionFlowSteps2Branch(TypedDict, closed=True):
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
+class CreateWorkflowDefinitionTriggers(TypedDict, closed=True):
+    kind: Literal["schedule"]
+    config: CreateWorkflowDefinitionTriggersConfig
+
+
+class CreateWorkflowDefinitionFlowSteps4Branch(TypedDict, closed=True):
+    id: NotRequired[str]
     name: NotRequired[str]
-    """
-    Optional branch name, unique within the decision. The editor numbers unnamed branches. The fallback names “Si no”, “Otherwise”, “If none match”, “Si ninguna coincide” are reserved. Comparison ignores case and surrounding whitespace.
-    """
-    condition: ConditionInput
-    next: Optional[str]
-    """
-    Step to run when this branch is the first whose condition holds.
-    """
+    condition: NotRequired[WorkflowV2DraftConditionInput]
+    next: NotRequired[Optional[str]]
 
 
-class CreateWorkflowDefinitionFlowSteps2(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+class CreateWorkflowDefinitionFlowSteps4(TypedDict, closed=True):
+    branches: NotRequired[List[CreateWorkflowDefinitionFlowSteps4Branch]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
     kind: Literal["decision"]
-    branches: List[CreateWorkflowDefinitionFlowSteps2Branch]
-    """
-    Branches in the order they are checked; the first that holds is taken.
-    """
-    next: Optional[str]
-    """
-    Step to run when no branch holds («Si no»); null ends the flow.
-    """
+    next: NotRequired[Optional[str]]
 
 
 class CreateWorkflowDefinitionFlow(TypedDict, closed=True):
-    """
-    The steps and how they connect.
-    """
-
-    entry: str
-    """
-    ID of the first step.
-    """
-    steps: List[Union[CreateWorkflowDefinitionFlowSteps, CreateWorkflowDefinitionFlowSteps1, CreateWorkflowDefinitionFlowSteps2, CreateWorkflowDefinitionFlowSteps3, CreateWorkflowDefinitionFlowSteps4, CreateWorkflowDefinitionFlowSteps5, CreateWorkflowDefinitionFlowSteps6, CreateWorkflowDefinitionFlowSteps7, CreateWorkflowDefinitionFlowSteps8, CreateWorkflowDefinitionFlowSteps9, CreateWorkflowDefinitionFlowSteps10, CreateWorkflowDefinitionFlowSteps11, CreateWorkflowDefinitionFlowSteps12, CreateWorkflowDefinitionFlowSteps13, CreateWorkflowDefinitionFlowSteps14, CreateWorkflowDefinitionFlowSteps15]]
+    entry: NotRequired[str]
+    steps: NotRequired[List[Union[CreateWorkflowDefinitionFlowSteps, CreateWorkflowDefinitionFlowSteps1, CreateWorkflowDefinitionFlowSteps2, CreateWorkflowDefinitionFlowSteps3, CreateWorkflowDefinitionFlowSteps4, CreateWorkflowDefinitionFlowSteps5, CreateWorkflowDefinitionFlowSteps6, CreateWorkflowDefinitionFlowSteps7, CreateWorkflowDefinitionFlowSteps8, CreateWorkflowDefinitionFlowSteps9, CreateWorkflowDefinitionFlowSteps10, CreateWorkflowDefinitionFlowSteps11, CreateWorkflowDefinitionFlowSteps12, CreateWorkflowDefinitionFlowSteps13, CreateWorkflowDefinitionFlowSteps14, CreateWorkflowDefinitionFlowSteps15, CreateWorkflowDefinitionFlowSteps16, CreateWorkflowDefinitionFlowSteps17, CreateWorkflowDefinitionFlowSteps18, CreateWorkflowDefinitionFlowSteps19, CreateWorkflowDefinitionFlowSteps20, CreateWorkflowDefinitionFlowSteps21, CreateWorkflowDefinitionFlowSteps22]]]
 
 
 class CreateWorkflowDefinition(TypedDict, closed=True):
     """
-    Reacts to a conversation with messages, questions, decisions, waits and assignments.
+    Complete format-2 workflow definition.
     """
 
-    trigger: Literal["conversation_opened", "first_message_received", "message_received", "message_sent", "conversation_inactive", "team_message_unanswered", "schedule", "conversation_assigned", "call_received", "at_time"]
+    format: Literal[2]
+    triggers: List[Union[CreateWorkflowDefinitionTriggers, CreateWorkflowDefinitionTriggers1, CreateWorkflowDefinitionTriggers2, CreateWorkflowDefinitionTriggers3, CreateWorkflowDefinitionTriggers4, CreateWorkflowDefinitionTriggers5, CreateWorkflowDefinitionTriggers6, CreateWorkflowDefinitionTriggers7, CreateWorkflowDefinitionTriggers8, CreateWorkflowDefinitionTriggers9, CreateWorkflowDefinitionTriggers10, CreateWorkflowDefinitionTriggers11, CreateWorkflowDefinitionTriggers12, CreateWorkflowDefinitionTriggers13, CreateWorkflowDefinitionTriggers14, CreateWorkflowDefinitionTriggers15]]
+    condition: NotRequired[Optional[WorkflowV2DraftConditionInput]]
+    flow: NotRequired[CreateWorkflowDefinitionFlow]
+    exit_conditions: NotRequired[List[Literal["contact_wrote", "person_wrote", "conversation_closed", "conversation_reassigned"]]]
     """
-    The event that starts the workflow; `condition` decides whether that occurrence runs it. `conversation_opened` runs when a conversation opens; `first_message_received` when the contact writes first in a conversation, before any message from the business; `message_received` on every incoming message; `message_sent` within 15 minutes of an outgoing message, unless the contact replied first; `conversation_inactive` and `team_message_unanswered` after `inactivity_seconds`. `schedule` runs at each of its `schedule.times` on each conversation assigned then to a member its `condition` names with `assignee` `is`, which it requires. `conversation_assigned` runs when a conversation is assigned to a member; the assignment an AI handoff makes does not run it. Both take only `turn_on_ai`, `turn_off_ai`, `decision` and `end` steps, and only they take `turn_on_ai` and `turn_off_ai`. `call_received` decides who answers a WhatsApp call on the WhatsApp numbers with AI calls on that its `condition` names: its flow takes only `answer_call`, `decline_call` and `decision`s on `channel` and `time`, and the first active one that reaches a call step, in most recently published order, decides, over whoever holds the conversation. `at_time` is deprecated: read as `schedule`.
-    """
-    condition: Optional[Union[ConditionInput, Union[CreateWorkflowDefinitionCondition, CreateWorkflowDefinitionCondition1]]]
-    """
-    Whether an occurrence of the trigger runs the workflow; null runs every occurrence on every channel.
-    """
-    schedule: NotRequired[CreateWorkflowDefinitionSchedule]
-    """
-    When a `schedule` workflow runs; required for it and only for it.
-    """
-    inactivity_seconds: NotRequired[int]
-    """
-    Seconds without activity before starting the flow: since the last team reply for team_message_unanswered, or the last message or reaction from either side for conversation_inactive.
-    """
-    channel_ids: NotRequired[List[str]]
-    """
-    Deprecated: read as a `channel` comparison in `condition`.
-    """
-    message_filters: NotRequired[CreateWorkflowDefinitionMessageFilters]
-    """
-    Deprecated, requests only: read as `condition` comparisons on `message_first`, `assignee` (nobody) and `message_type` (not `button`).
-    """
-    sent_message_filters: NotRequired[CreateWorkflowDefinitionSentMessageFilters]
-    """
-    Deprecated, requests only: read as `condition` comparisons on `message_sender` and `message_text`.
-    """
-    at_time: NotRequired[CreateWorkflowDefinitionAtTime]
-    """
-    Deprecated, requests only: an `at_time` workflow is read as `schedule` with this one time.
-    """
-    conversation_filters: NotRequired[CreateWorkflowDefinitionConversationFilters]
-    """
-    Deprecated, requests only: read as `condition` comparisons on `assignee` and `conversation_status`.
-    """
-    flow: CreateWorkflowDefinitionFlow
-    """
-    The steps and how they connect.
+    What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
     """
 
 
 class CreateWorkflow(TypedDict, closed=True):
     """
-    Creates a conversation workflow as a `draft`. Activating it is a separate call.
+    Creates and publishes a workflow as `paused`. Activating it is a separate call.
     """
 
     name: str
@@ -9892,102 +8595,58 @@ class CreateWorkflow(TypedDict, closed=True):
     """
     definition: CreateWorkflowDefinition
     """
-    Reacts to a conversation with messages, questions, decisions, waits and assignments.
+    Complete format-2 workflow definition.
     """
 
 
-class UpdateWorkflowDefinitionFlowSteps2Branch(TypedDict, closed=True):
-    id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
+class UpdateWorkflowDefinitionTriggersConfigAudience2(TypedDict, closed=True):
+    kind: Literal["conversations"]
+    selection: Literal["matching"]
+    condition: NotRequired[WorkflowV2DraftConditionInput]
+
+
+class UpdateWorkflowDefinitionTriggersConfig(TypedDict, closed=True):
+    audience: NotRequired[Union[Union[UpdateWorkflowDefinitionTriggersConfigAudience, UpdateWorkflowDefinitionTriggersConfigAudience1, UpdateWorkflowDefinitionTriggersConfigAudience2], UpdateWorkflowDefinitionTriggersConfigAudience3]]
+    times: NotRequired[List[UpdateWorkflowDefinitionTriggersConfigTime]]
+    timezone: NotRequired[str]
+
+
+class UpdateWorkflowDefinitionTriggers(TypedDict, closed=True):
+    kind: Literal["schedule"]
+    config: UpdateWorkflowDefinitionTriggersConfig
+
+
+class UpdateWorkflowDefinitionFlowSteps4Branch(TypedDict, closed=True):
+    id: NotRequired[str]
     name: NotRequired[str]
-    """
-    Optional branch name, unique within the decision. The editor numbers unnamed branches. The fallback names “Si no”, “Otherwise”, “If none match”, “Si ninguna coincide” are reserved. Comparison ignores case and surrounding whitespace.
-    """
-    condition: ConditionInput
-    next: Optional[str]
-    """
-    Step to run when this branch is the first whose condition holds.
-    """
+    condition: NotRequired[WorkflowV2DraftConditionInput]
+    next: NotRequired[Optional[str]]
 
 
-class UpdateWorkflowDefinitionFlowSteps2(TypedDict, closed=True):
-    """
-    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-    """
-
+class UpdateWorkflowDefinitionFlowSteps4(TypedDict, closed=True):
+    branches: NotRequired[List[UpdateWorkflowDefinitionFlowSteps4Branch]]
     id: str
-    """
-    Step ID: letters, digits, `_` or `-`, up to 64.
-    """
     kind: Literal["decision"]
-    branches: List[UpdateWorkflowDefinitionFlowSteps2Branch]
-    """
-    Branches in the order they are checked; the first that holds is taken.
-    """
-    next: Optional[str]
-    """
-    Step to run when no branch holds («Si no»); null ends the flow.
-    """
+    next: NotRequired[Optional[str]]
 
 
 class UpdateWorkflowDefinitionFlow(TypedDict, closed=True):
-    """
-    The steps and how they connect.
-    """
-
-    entry: str
-    """
-    ID of the first step.
-    """
-    steps: List[Union[UpdateWorkflowDefinitionFlowSteps, UpdateWorkflowDefinitionFlowSteps1, UpdateWorkflowDefinitionFlowSteps2, UpdateWorkflowDefinitionFlowSteps3, UpdateWorkflowDefinitionFlowSteps4, UpdateWorkflowDefinitionFlowSteps5, UpdateWorkflowDefinitionFlowSteps6, UpdateWorkflowDefinitionFlowSteps7, UpdateWorkflowDefinitionFlowSteps8, UpdateWorkflowDefinitionFlowSteps9, UpdateWorkflowDefinitionFlowSteps10, UpdateWorkflowDefinitionFlowSteps11, UpdateWorkflowDefinitionFlowSteps12, UpdateWorkflowDefinitionFlowSteps13, UpdateWorkflowDefinitionFlowSteps14, UpdateWorkflowDefinitionFlowSteps15]]
+    entry: NotRequired[str]
+    steps: NotRequired[List[Union[UpdateWorkflowDefinitionFlowSteps, UpdateWorkflowDefinitionFlowSteps1, UpdateWorkflowDefinitionFlowSteps2, UpdateWorkflowDefinitionFlowSteps3, UpdateWorkflowDefinitionFlowSteps4, UpdateWorkflowDefinitionFlowSteps5, UpdateWorkflowDefinitionFlowSteps6, UpdateWorkflowDefinitionFlowSteps7, UpdateWorkflowDefinitionFlowSteps8, UpdateWorkflowDefinitionFlowSteps9, UpdateWorkflowDefinitionFlowSteps10, UpdateWorkflowDefinitionFlowSteps11, UpdateWorkflowDefinitionFlowSteps12, UpdateWorkflowDefinitionFlowSteps13, UpdateWorkflowDefinitionFlowSteps14, UpdateWorkflowDefinitionFlowSteps15, UpdateWorkflowDefinitionFlowSteps16, UpdateWorkflowDefinitionFlowSteps17, UpdateWorkflowDefinitionFlowSteps18, UpdateWorkflowDefinitionFlowSteps19, UpdateWorkflowDefinitionFlowSteps20, UpdateWorkflowDefinitionFlowSteps21, UpdateWorkflowDefinitionFlowSteps22]]]
 
 
 class UpdateWorkflowDefinition(TypedDict, closed=True):
     """
-    Replaces the whole definition.
+    Replaces the published definition.
     """
 
-    trigger: Literal["conversation_opened", "first_message_received", "message_received", "message_sent", "conversation_inactive", "team_message_unanswered", "schedule", "conversation_assigned", "call_received", "at_time"]
+    format: Literal[2]
+    triggers: List[Union[UpdateWorkflowDefinitionTriggers, UpdateWorkflowDefinitionTriggers1, UpdateWorkflowDefinitionTriggers2, UpdateWorkflowDefinitionTriggers3, UpdateWorkflowDefinitionTriggers4, UpdateWorkflowDefinitionTriggers5, UpdateWorkflowDefinitionTriggers6, UpdateWorkflowDefinitionTriggers7, UpdateWorkflowDefinitionTriggers8, UpdateWorkflowDefinitionTriggers9, UpdateWorkflowDefinitionTriggers10, UpdateWorkflowDefinitionTriggers11, UpdateWorkflowDefinitionTriggers12, UpdateWorkflowDefinitionTriggers13, UpdateWorkflowDefinitionTriggers14, UpdateWorkflowDefinitionTriggers15]]
+    condition: NotRequired[Optional[WorkflowV2DraftConditionInput]]
+    flow: NotRequired[UpdateWorkflowDefinitionFlow]
+    exit_conditions: NotRequired[List[Literal["contact_wrote", "person_wrote", "conversation_closed", "conversation_reassigned"]]]
     """
-    The event that starts the workflow; `condition` decides whether that occurrence runs it. `conversation_opened` runs when a conversation opens; `first_message_received` when the contact writes first in a conversation, before any message from the business; `message_received` on every incoming message; `message_sent` within 15 minutes of an outgoing message, unless the contact replied first; `conversation_inactive` and `team_message_unanswered` after `inactivity_seconds`. `schedule` runs at each of its `schedule.times` on each conversation assigned then to a member its `condition` names with `assignee` `is`, which it requires. `conversation_assigned` runs when a conversation is assigned to a member; the assignment an AI handoff makes does not run it. Both take only `turn_on_ai`, `turn_off_ai`, `decision` and `end` steps, and only they take `turn_on_ai` and `turn_off_ai`. `call_received` decides who answers a WhatsApp call on the WhatsApp numbers with AI calls on that its `condition` names: its flow takes only `answer_call`, `decline_call` and `decision`s on `channel` and `time`, and the first active one that reaches a call step, in most recently published order, decides, over whoever holds the conversation. `at_time` is deprecated: read as `schedule`.
-    """
-    condition: Optional[Union[ConditionInput, Union[UpdateWorkflowDefinitionCondition, UpdateWorkflowDefinitionCondition1]]]
-    """
-    Whether an occurrence of the trigger runs the workflow; null runs every occurrence on every channel.
-    """
-    schedule: NotRequired[UpdateWorkflowDefinitionSchedule]
-    """
-    When a `schedule` workflow runs; required for it and only for it.
-    """
-    inactivity_seconds: NotRequired[int]
-    """
-    Seconds without activity before starting the flow: since the last team reply for team_message_unanswered, or the last message or reaction from either side for conversation_inactive.
-    """
-    channel_ids: NotRequired[List[str]]
-    """
-    Deprecated: read as a `channel` comparison in `condition`.
-    """
-    message_filters: NotRequired[UpdateWorkflowDefinitionMessageFilters]
-    """
-    Deprecated, requests only: read as `condition` comparisons on `message_first`, `assignee` (nobody) and `message_type` (not `button`).
-    """
-    sent_message_filters: NotRequired[UpdateWorkflowDefinitionSentMessageFilters]
-    """
-    Deprecated, requests only: read as `condition` comparisons on `message_sender` and `message_text`.
-    """
-    at_time: NotRequired[UpdateWorkflowDefinitionAtTime]
-    """
-    Deprecated, requests only: an `at_time` workflow is read as `schedule` with this one time.
-    """
-    conversation_filters: NotRequired[UpdateWorkflowDefinitionConversationFilters]
-    """
-    Deprecated, requests only: read as `condition` comparisons on `assignee` and `conversation_status`.
-    """
-    flow: UpdateWorkflowDefinitionFlow
-    """
-    The steps and how they connect.
+    What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
     """
 
 
@@ -10006,7 +8665,7 @@ class UpdateWorkflow(TypedDict, closed=True):
     """
     definition: NotRequired[UpdateWorkflowDefinition]
     """
-    Replaces the whole definition.
+    Replaces the published definition.
     """
 
 

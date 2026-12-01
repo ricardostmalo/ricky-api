@@ -14,7 +14,7 @@ export type Error = {
         /**
          * Stable, machine-readable error code.
          */
-        code: 'requires_newer_api' | 'invalid_input' | 'invalid_json' | 'unauthorized' | 'insufficient_scope' | 'forbidden' | 'not_found' | 'conflict' | 'idempotency_conflict' | 'request_processing' | 'body_too_large' | 'unsupported_media_type' | 'outside_messaging_window' | 'rule_violation' | 'rate_limited' | 'internal_error' | 'upstream_error' | 'unavailable';
+        code: 'invalid_input' | 'invalid_json' | 'unauthorized' | 'insufficient_scope' | 'forbidden' | 'not_found' | 'conflict' | 'idempotency_conflict' | 'request_processing' | 'body_too_large' | 'unsupported_media_type' | 'outside_messaging_window' | 'rule_violation' | 'rate_limited' | 'internal_error' | 'upstream_error' | 'unavailable';
         /**
          * Human-readable explanation. Do not parse it.
          */
@@ -3240,278 +3240,8 @@ export type ReminderHistory = {
     }>;
 };
 
-export type BusinessHours = {
-    /**
-     * IANA time zone, for example `America/Panama`.
-     */
-    timezone: string;
-    /**
-     * Open ranges of each weekday, in `timezone`; a range never crosses midnight. A day left out of a request is closed. When sent, `start`, `end` and `weekdays` are ignored.
-     */
-    days: {
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        monday: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        tuesday: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        wednesday: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        thursday: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        friday: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        saturday: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        sunday: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-    };
-    /**
-     * Local dates closed whatever the weekday says, such as holidays, `YYYY-MM-DD`.
-     */
-    closed_dates: Array<string>;
-    /**
-     * Deprecated, read `days`: opening time when every open day has the same hours; otherwise the earliest opening of the week.
-     */
-    start: string;
-    /**
-     * Deprecated, read `days`: closing time when every open day has the same hours (before `start` when they cross midnight); otherwise the latest closing of the week.
-     */
-    end: string;
-    /**
-     * Deprecated, read `days`: open days, 0 for Sunday to 6 for Saturday.
-     */
-    weekdays: Array<number>;
-};
-
 /**
- * A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
- */
-export type Condition = {
-    kind: 'compare';
-    field: 'assignee';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * Who has the conversation: a member, an agent or nobody.
-     */
-    values: Array<{
-        kind: 'person';
-        /**
-         * A member. See `GET /members`.
-         */
-        user_id: string;
-    } | {
-        kind: 'agent';
-        /**
-         * An AI agent.
-         */
-        agent_id: string;
-    } | {
-        kind: 'nobody';
-    }>;
-} | {
-    kind: 'compare';
-    field: 'conversation_status';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * Open or closed.
-     */
-    values: Array<'open' | 'closed'>;
-} | {
-    kind: 'compare';
-    field: 'ai';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * `on` while an AI agent answers the conversation, as its assignee or with the AI on in it.
-     */
-    values: Array<'on' | 'off'>;
-} | {
-    kind: 'compare';
-    field: 'channel';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * Channels. See `GET /channels`.
-     */
-    values: Array<string>;
-} | {
-    kind: 'compare';
-    field: 'time';
-    /**
-     * Whether the moment of evaluation is within the hours or outside them.
-     */
-    operator: 'within' | 'outside';
-    business_hours: BusinessHours;
-} | {
-    kind: 'compare';
-    field: 'message_first';
-    /**
-     * `is` when the contact wrote first in the conversation, before any message from the business.
-     */
-    operator: 'is' | 'is_not';
-} | {
-    kind: 'compare';
-    field: 'message_type';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * The kind of message; `button` is a tapped button or list option on any channel.
-     */
-    values: Array<'text' | 'button' | 'image' | 'audio' | 'video' | 'document' | 'location' | 'sticker' | 'other'>;
-} | {
-    kind: 'compare';
-    field: 'message_text';
-    operator: 'contains' | 'not_contains';
-    /**
-     * Compared ignoring case, accents and repeated spaces.
-     */
-    value: string;
-} | {
-    kind: 'compare';
-    field: 'message_sender';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * Who sent the message: `person` (the team), `ai` (an AI agent and its tools), `automation` (a workflow), `broadcast` or `external_app` (another app connected to the channel).
-     */
-    values: Array<'person' | 'ai' | 'automation' | 'broadcast' | 'external_app'>;
-} | {
-    kind: 'compare';
-    field: 'variable';
-    /**
-     * The `answer_key` an earlier `ask_question` step saved.
-     */
-    name: string;
-    operator: 'is' | 'is_not' | 'contains' | 'not_contains' | 'exists' | 'not_exists';
-    /**
-     * Compared ignoring case and accents; absent for `exists` and `not_exists`.
-     */
-    value?: string;
-} | {
-    /**
-     * `all` holds when every condition holds; `any` when at least one does.
-     */
-    kind: 'all' | 'any';
-    /**
-     * Comparisons or groups, three levels deep at most.
-     */
-    conditions: Array<Condition>;
-};
-
-/**
- * A stored header file. Send these four fields as a template step’s `header_media`; the step’s template must have a header of the same kind (image, video or document).
- */
-export type WorkflowHeaderFile = {
-    /**
-     * The file in a template step’s `header_media.attachment_id`.
-     */
-    attachment_id: string;
-    /**
-     * Name kept for the file.
-     */
-    file_name: string;
-    /**
-     * Media type of the file, as Ricky stored it.
-     */
-    mime_type: string;
-    /**
-     * Size of the stored file in bytes.
-     */
-    size: number;
-};
-
-/**
- * An automation Ricky runs for the organization.
+ * A published automation Ricky runs for the organization.
  */
 export type Workflow = {
     /**
@@ -3523,433 +3253,319 @@ export type Workflow = {
      */
     name: string;
     /**
-     * `draft` until activated; `paused` runs nothing new; `active` runs.
+     * `paused` runs nothing new; `active` runs on matching events.
      */
-    status: 'draft' | 'active' | 'paused';
+    status: 'active' | 'paused';
     /**
-     * Which `definition` it has: a conversation flow or a daily template.
+     * Published version ID.
      */
-    type: 'conversation' | 'scheduled';
+    head_id: string;
+    /**
+     * Published version number.
+     */
+    number: number;
+    /**
+     * Published format-2 workflow definition: triggers, condition and steps.
+     */
     definition: {
-        /**
-         * The event that starts the workflow; `condition` decides whether that occurrence runs it. `conversation_opened` runs when a conversation opens; `first_message_received` when the contact writes first in a conversation, before any message from the business; `message_received` on every incoming message; `message_sent` within 15 minutes of an outgoing message, unless the contact replied first; `conversation_inactive` and `team_message_unanswered` after `inactivity_seconds`. `schedule` runs at each of its `schedule.times` on each conversation assigned then to a member its `condition` names with `assignee` `is`, which it requires. `conversation_assigned` runs when a conversation is assigned to a member; the assignment an AI handoff makes does not run it. Both take only `turn_on_ai`, `turn_off_ai`, `decision` and `end` steps, and only they take `turn_on_ai` and `turn_off_ai`. `call_received` decides who answers a WhatsApp call on the WhatsApp numbers with AI calls on that its `condition` names: its flow takes only `answer_call`, `decline_call` and `decision`s on `channel` and `time`, and the first active one that reaches a call step, in most recently published order, decides, over whoever holds the conversation.
-         */
-        trigger: 'conversation_opened' | 'first_message_received' | 'message_received' | 'message_sent' | 'conversation_inactive' | 'team_message_unanswered' | 'schedule' | 'conversation_assigned' | 'call_received';
-        /**
-         * Whether an occurrence of the trigger runs the workflow; null runs every occurrence on every channel.
-         */
-        condition: Condition | null;
-        /**
-         * When a `schedule` workflow runs; required for it and only for it.
-         */
-        schedule?: {
-            /**
-             * IANA time zone of every time.
-             */
-            timezone: string;
-            /**
-             * Each time and its days; each time of each day at most once.
-             */
-            times: Array<{
-                /**
-                 * Quarter hour it runs, `HH:MM`.
-                 */
-                time: string;
-                /**
-                 * Days it runs at that time, 0 for Sunday to 6 for Saturday.
-                 */
-                weekdays: Array<number>;
-            }>;
-        };
-        /**
-         * Seconds without activity before starting the flow: since the last team reply for team_message_unanswered, or the last message or reaction from either side for conversation_inactive.
-         */
-        inactivity_seconds?: number;
-        /**
-         * The steps and how they connect.
-         */
-        flow: {
-            /**
-             * ID of the first step.
-             */
-            entry: string;
-            /**
-             * One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-             */
-            steps: Array<{
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
+        format: 2;
+        triggers: Array<{
+            kind: 'schedule';
+            config: {
+                audience?: {
+                    kind: 'conversations';
+                } | {
+                    kind: 'conversations';
+                    selection: 'all';
+                } | {
+                    kind: 'conversations';
+                    selection: 'matching';
+                    condition?: WorkflowV2DraftCondition;
+                } | {
+                    kind: 'connector';
+                    source_id?: string;
+                    parameters?: {
+                        [key: string]: unknown;
+                    };
+                };
+                times?: Array<{
+                    time?: string;
+                    weekdays?: Array<number>;
+                }>;
+                timezone?: string;
+            };
+        } | {
+            kind: 'call_received';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_assigned';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_inactive';
+            config: {
+                inactivity_seconds?: number;
+            };
+        } | {
+            kind: 'conversation_opened';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'first_message_received';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'message_received';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'message_sent';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'team_message_unanswered';
+            config: {
+                inactivity_seconds?: number;
+            };
+        } | {
+            kind: 'outbound_message_sent';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'assignee_changed';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_opening';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_closed';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_reopened';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'call_ended';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'post_comment';
+            config: {
+                channel_id?: string;
+                post_external_id?: string;
+                keywords?: Array<string>;
+            };
+        }>;
+        condition?: WorkflowV2DraftCondition | null;
+        flow?: {
+            entry?: string;
+            steps?: Array<{
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'send_message';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
-                /**
-                 * Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
-                 */
-                on_failure?: string | null;
+                kind: 'end';
+                next?: string | null;
             } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
+                text?: string;
+                on_failure?: string | null;
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'send_whatsapp_template';
-                template: {
-                    /**
-                     * WhatsApp channel it sends from. See `GET /channels`.
-                     */
-                    channel_id: string;
-                    /**
-                     * Template ID at Meta.
-                     */
-                    template_id: string;
-                    /**
-                     * Template name.
-                     */
-                    template_name: string;
-                    /**
-                     * Template language code.
-                     */
-                    language: string;
-                    /**
-                     * Value each template variable takes: a contact datum or a fixed `text`.
-                     */
-                    parameters: {
+                kind: 'send_message';
+                next?: string | null;
+            } | {
+                template?: {
+                    id?: string;
+                    next?: string | null;
+                    kind?: 'send_whatsapp_template';
+                    channel_id?: string;
+                    template_id?: string;
+                    template_name?: string;
+                    language?: string;
+                    header_media?: {
+                        file_name?: string;
+                        mime_type?: string;
+                        size?: number;
+                        attachment_id?: string;
+                    };
+                    parameters?: {
                         [key: string]: 'appointment_start' | 'branch_name' | 'customer_first_name' | {
-                            text: string;
+                            text?: string;
                         };
                     };
-                    /**
-                     * Whether an image is stored for the header.
-                     */
-                    has_header_image: boolean;
                 };
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
                 on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'ask_question';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
-                /**
-                 * Name the answer is kept under, for a later `decision` to compare as a `variable`.
-                 */
-                answer_key: string;
-                /**
-                 * Buttons or list options, WhatsApp only. Empty for a free-text answer, which goes to `next`.
-                 */
-                choices: Array<{
-                    /**
-                     * Step ID: letters, digits, `_` or `-`, up to 64.
-                     */
-                    id: string;
-                    /**
-                     * Button text, up to 20 characters.
-                     */
-                    label: string;
-                    /**
-                     * Step to run when the contact picks it.
-                     */
-                    next: string | null;
-                }>;
-                /**
-                 * How long to wait for the answer, up to 7 days.
-                 */
-                timeout_seconds: number;
-                /**
-                 * Step to run when no answer arrives in time.
-                 */
-                on_timeout: string | null;
-                /**
-                 * Step to run when the answer matches no option.
-                 */
-                on_invalid: string | null;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
+                kind: 'send_whatsapp_template';
+                next?: string | null;
             } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
+                text?: string;
+                answer_key?: string;
+                choices?: Array<{
+                    id?: string;
+                    label?: string;
+                    next?: string | null;
+                }>;
+                timeout_seconds?: number;
+                on_invalid?: string | null;
+                on_timeout?: string | null;
+                on_failure?: string | null;
+                id: string;
+                kind: 'ask_question';
+                next?: string | null;
+            } | {
+                branches?: Array<{
+                    id?: string;
+                    name?: string;
+                    condition?: WorkflowV2DraftCondition;
+                    next?: string | null;
+                }>;
                 id: string;
                 kind: 'decision';
-                /**
-                 * Branches in the order they are checked; the first that holds is taken.
-                 */
-                branches: Array<{
-                    /**
-                     * Step ID: letters, digits, `_` or `-`, up to 64.
-                     */
-                    id: string;
-                    /**
-                     * Optional branch name, unique within the decision. The editor numbers unnamed branches. The fallback names “Si no”, “Otherwise”, “If none match”, “Si ninguna coincide” are reserved. Comparison ignores case and surrounding whitespace.
-                     */
-                    name?: string;
-                    condition: Condition;
-                    /**
-                     * Step to run when this branch is the first whose condition holds.
-                     */
-                    next: string | null;
-                }>;
-                /**
-                 * Step to run when no branch holds («Si no»); null ends the flow.
-                 */
-                next: string | null;
+                next?: string | null;
             } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
+                seconds?: number;
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
                 kind: 'wait';
-                /**
-                 * Delay, up to 7 days.
-                 */
-                seconds: number;
+                next?: string | null;
             } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'assign_user';
-                /**
-                 * Member who takes the conversation. See `GET /members`.
-                 */
-                user_id: string;
-                /**
-                 * Members who take new conversations in turn, when there are two or more.
-                 */
+                user_id?: string;
                 user_ids?: Array<string>;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
+                target?: 'message_sender';
                 on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
+                kind: 'assign_user';
+                next?: string | null;
+            } | {
+                agent_id?: string;
+                on_failure?: string | null;
+                id: string;
                 kind: 'assign_agent';
-                /**
-                 * AI agent that answers the conversation.
-                 */
-                agent_id: string;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
+                next?: string | null;
             } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
+                only_if_opened_by_send?: boolean;
+                on_failure?: string | null;
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
                 kind: 'close_conversation';
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
+                next?: string | null;
+            } | {
+                agent_id?: string;
                 on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'end';
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'answer_call';
-                /**
-                 * AI agent that answers the call, in a `call_received` workflow. The conversation keeps whoever holds it.
-                 */
-                agent_id: string;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'decline_call';
-                /**
-                 * In a `call_received` workflow: Ricky rejects the call and sends this text to the caller's WhatsApp chat.
-                 */
-                text: string;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
                 kind: 'turn_on_ai';
-                /**
-                 * Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
-                 */
-                agent_id: string;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
+                next?: string | null;
             } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
+                on_failure?: string | null;
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
                 kind: 'turn_off_ai';
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
+                next?: string | null;
+            } | {
+                agent_id?: string;
+                id: string;
+                kind: 'answer_call';
+                next?: string | null;
+            } | {
+                text?: string;
+                id: string;
+                kind: 'decline_call';
+                next?: string | null;
+            } | {
+                tag_id?: string;
                 on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
+                kind: 'add_contact_tag';
+                next?: string | null;
+            } | {
+                tag_id?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'remove_contact_tag';
+                next?: string | null;
+            } | {
+                field_definition_id?: string;
+                change?: {
+                    kind: 'set';
+                    value?: string | number | boolean | Array<string>;
+                } | {
+                    kind: 'clear';
+                };
+                on_failure?: string | null;
+                id: string;
+                kind: 'set_contact_field';
+                next?: string | null;
+            } | {
+                on_failure?: string | null;
+                id: string;
+                kind: 'clear_assignee';
+                next?: string | null;
+            } | {
+                text?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'add_internal_note';
+                next?: string | null;
+            } | {
+                method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+                url?: string;
+                headers?: Array<{
+                    name: string;
+                    value: string;
+                }>;
+                secret_headers?: Array<{
+                    name: string;
+                    secret_ref?: string;
+                    value?: string;
+                }>;
+                body?: string | null;
+                timeout_seconds?: number;
+                save_response?: Array<{
+                    path: string;
+                    answer_key: string;
+                }>;
+                on_failure?: string | null;
+                id: string;
+                kind: 'send_http_request';
+                next?: string | null;
+            } | {
+                on_failure?: string | null;
+                id: string;
+                kind: 'reopen_conversation';
+                next?: string | null;
+            } | {
+                file_id?: string;
+                caption?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'send_file';
+                next?: string | null;
+            } | {
+                text?: string;
+                id: string;
                 kind: 'reply_comment_public';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
+                next?: string | null;
             } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
+                text?: string;
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
                 kind: 'send_comment_private_reply';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
+                next?: string | null;
             }>;
         };
-    } | {
-        trigger: {
-            kind: 'daily';
-            /**
-             * Time of day it runs, `HH:MM`.
-             */
-            time: string;
-            /**
-             * IANA time zone of `time`.
-             */
-            timezone: string;
-        };
         /**
-         * Who it messages: the recipients its connected source lists for the day, with that source’s settings.
+         * What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
          */
-        source: {
-            /**
-             * The connected source the recipients come from, as the workflow catalog names it: a source of appointments or of birthdays.
-             */
-            kind: string;
-            /**
-             * Appointment sources: days before the appointment it reminds.
-             */
-            days_ahead?: number;
-            /**
-             * Appointment sources: the states it reminds, as the source stores them; null for every state.
-             */
-            appointment_states?: Array<string> | null;
-            /**
-             * Sources that record who requested an appointment: the requester an appointment must carry to be reminded, compared trimmed and case-insensitive; null reminds every appointment of the day.
-             */
-            requested_by?: string | null;
-        };
-        /**
-         * Close only when this send opened the conversation and no later message arrived.
-         */
-        close_after_send?: boolean;
-        template: {
-            /**
-             * WhatsApp channel it sends from.
-             */
-            channel_id: string;
-            /**
-             * Template ID at Meta.
-             */
-            template_id: string;
-            /**
-             * Template name.
-             */
-            template_name: string;
-            /**
-             * Template language code.
-             */
-            language: string;
-            /**
-             * Value each template variable takes.
-             */
-            parameters: {
-                [key: string]: 'appointment_start' | 'branch_name' | 'customer_first_name';
-            };
-            /**
-             * Whether an image is stored for the header.
-             */
-            has_header_image: boolean;
-        };
+        exit_conditions?: Array<'contact_wrote' | 'person_wrote' | 'conversation_closed' | 'conversation_reassigned'>;
     };
     /**
      * Last change to the workflow.
@@ -4226,6 +3842,28 @@ export type WhatsAppNumber = {
          */
         profile_picture_url: string | null;
     };
+};
+
+/**
+ * A stored header file. Send these four fields as a template step’s `header_media`; the step’s template must have a header of the same kind (image, video or document).
+ */
+export type WorkflowHeaderFile = {
+    /**
+     * The file in a template step’s `header_media.attachment_id`.
+     */
+    attachment_id: string;
+    /**
+     * Name kept for the file.
+     */
+    file_name: string;
+    /**
+     * Media type of the file, as Ricky stored it.
+     */
+    mime_type: string;
+    /**
+     * Size of the stored file in bytes.
+     */
+    size: number;
 };
 
 export type WorkflowIdentity = {
@@ -4932,9 +4570,9 @@ export type WorkflowMutation = Workflow | {
      */
     name: string;
     /**
-     * `draft` until activated; `paused` runs nothing new; `active` runs.
+     * `paused` runs nothing new; `active` runs on matching events.
      */
-    status: 'draft' | 'active' | 'paused';
+    status: 'active' | 'paused';
     /**
      * Last change to the workflow.
      */
@@ -6034,270 +5672,8 @@ export type UploadWorkflowHeaderMedia = {
     file_name?: string;
 };
 
-export type BusinessHoursInput = {
-    /**
-     * IANA time zone, for example `America/Panama`.
-     */
-    timezone: string;
-    /**
-     * Open ranges of each weekday, in `timezone`; a range never crosses midnight. A day left out of a request is closed. When sent, `start`, `end` and `weekdays` are ignored.
-     */
-    days?: {
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        monday?: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        tuesday?: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        wednesday?: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        thursday?: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        friday?: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        saturday?: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-        /**
-         * Up to 3 ranges in order; empty when closed that day.
-         */
-        sunday?: Array<{
-            /**
-             * Opens, `HH:MM`.
-             */
-            start: string;
-            /**
-             * Closes, `HH:MM`, after `start`; `24:00` is the end of the day.
-             */
-            end: string;
-        }>;
-    };
-    /**
-     * Local dates closed whatever the weekday says, such as holidays, `YYYY-MM-DD`.
-     */
-    closed_dates?: Array<string>;
-    /**
-     * Deprecated, read `days`: opening time when every open day has the same hours; otherwise the earliest opening of the week.
-     */
-    start?: string;
-    /**
-     * Deprecated, read `days`: closing time when every open day has the same hours (before `start` when they cross midnight); otherwise the latest closing of the week.
-     */
-    end?: string;
-    /**
-     * Deprecated, read `days`: open days, 0 for Sunday to 6 for Saturday.
-     */
-    weekdays?: Array<number>;
-};
-
 /**
- * A yes-or-no question: a comparison of one field, or a group. Each trigger offers its own fields; a `decision` also reads `variable`.
- */
-export type ConditionInput = {
-    kind: 'compare';
-    field: 'assignee';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * Who has the conversation: a member, an agent or nobody.
-     */
-    values: Array<{
-        kind: 'person';
-        /**
-         * A member. See `GET /members`.
-         */
-        user_id: string;
-    } | {
-        kind: 'agent';
-        /**
-         * An AI agent.
-         */
-        agent_id: string;
-    } | {
-        kind: 'nobody';
-    }>;
-} | {
-    kind: 'compare';
-    field: 'conversation_status';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * Open or closed.
-     */
-    values: Array<'open' | 'closed'>;
-} | {
-    kind: 'compare';
-    field: 'ai';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * `on` while an AI agent answers the conversation, as its assignee or with the AI on in it.
-     */
-    values: Array<'on' | 'off'>;
-} | {
-    kind: 'compare';
-    field: 'channel';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * Channels. See `GET /channels`.
-     */
-    values: Array<string>;
-} | {
-    kind: 'compare';
-    field: 'time';
-    /**
-     * Whether the moment of evaluation is within the hours or outside them.
-     */
-    operator: 'within' | 'outside';
-    business_hours: BusinessHoursInput;
-} | {
-    kind: 'compare';
-    field: 'message_first';
-    /**
-     * `is` when the contact wrote first in the conversation, before any message from the business.
-     */
-    operator: 'is' | 'is_not';
-} | {
-    kind: 'compare';
-    field: 'message_type';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * The kind of message; `button` is a tapped button or list option on any channel.
-     */
-    values: Array<'text' | 'button' | 'image' | 'audio' | 'video' | 'document' | 'location' | 'sticker' | 'other'>;
-} | {
-    kind: 'compare';
-    field: 'message_text';
-    operator: 'contains' | 'not_contains';
-    /**
-     * Compared ignoring case, accents and repeated spaces.
-     */
-    value: string;
-} | {
-    kind: 'compare';
-    field: 'message_sender';
-    /**
-     * `is` holds for any of `values`; `is_not` for none.
-     */
-    operator: 'is' | 'is_not';
-    /**
-     * Who sent the message: `person` (the team), `ai` (an AI agent and its tools), `automation` (a workflow), `broadcast` or `external_app` (another app connected to the channel).
-     */
-    values: Array<'person' | 'ai' | 'automation' | 'broadcast' | 'external_app'>;
-} | {
-    kind: 'compare';
-    field: 'variable';
-    /**
-     * The `answer_key` an earlier `ask_question` step saved.
-     */
-    name: string;
-    operator: 'is' | 'is_not' | 'contains' | 'not_contains' | 'exists' | 'not_exists';
-    /**
-     * Compared ignoring case and accents; absent for `exists` and `not_exists`.
-     */
-    value?: string;
-} | {
-    /**
-     * `all` holds when every condition holds; `any` when at least one does.
-     */
-    kind: 'all' | 'any';
-    /**
-     * Comparisons or groups, three levels deep at most.
-     */
-    conditions: Array<ConditionInput>;
-};
-
-/**
- * A file for the header of a WhatsApp template step.
- */
-export type UploadWorkflowHeaderFile = {
-    /**
-     * Public HTTPS address Ricky downloads the file from. It must not redirect or resolve to a private address. Its `Content-Type` must be a JPEG or PNG image (up to 5 MB), an MP4 or 3GP video (up to 16 MB), or a PDF or Office document (up to 100 MB), as WhatsApp accepts in a template header, and the file’s first bytes must be of that type.
-     */
-    url: string;
-    /**
-     * Name to keep for the file; defaults to the last part of the URL when it looks like a file name (letters, digits, `.`, `_` or `-`, and an extension), else `header`.
-     */
-    file_name?: string;
-};
-
-/**
- * Creates a conversation workflow as a `draft`. Activating it is a separate call.
+ * Creates and publishes a workflow as `paused`. Activating it is a separate call.
  */
 export type CreateWorkflow = {
     /**
@@ -6305,484 +5681,307 @@ export type CreateWorkflow = {
      */
     name: string;
     /**
-     * Reacts to a conversation with messages, questions, decisions, waits and assignments.
+     * Complete format-2 workflow definition.
      */
     definition: {
-        /**
-         * The event that starts the workflow; `condition` decides whether that occurrence runs it. `conversation_opened` runs when a conversation opens; `first_message_received` when the contact writes first in a conversation, before any message from the business; `message_received` on every incoming message; `message_sent` within 15 minutes of an outgoing message, unless the contact replied first; `conversation_inactive` and `team_message_unanswered` after `inactivity_seconds`. `schedule` runs at each of its `schedule.times` on each conversation assigned then to a member its `condition` names with `assignee` `is`, which it requires. `conversation_assigned` runs when a conversation is assigned to a member; the assignment an AI handoff makes does not run it. Both take only `turn_on_ai`, `turn_off_ai`, `decision` and `end` steps, and only they take `turn_on_ai` and `turn_off_ai`. `call_received` decides who answers a WhatsApp call on the WhatsApp numbers with AI calls on that its `condition` names: its flow takes only `answer_call`, `decline_call` and `decision`s on `channel` and `time`, and the first active one that reaches a call step, in most recently published order, decides, over whoever holds the conversation. `at_time` is deprecated: read as `schedule`.
-         */
-        trigger: 'conversation_opened' | 'first_message_received' | 'message_received' | 'message_sent' | 'conversation_inactive' | 'team_message_unanswered' | 'schedule' | 'conversation_assigned' | 'call_received' | 'at_time';
-        /**
-         * Whether an occurrence of the trigger runs the workflow; null runs every occurrence on every channel.
-         */
-        condition: ConditionInput | {
-            kind: 'inside_business_hours';
-            business_hours: BusinessHoursInput;
-        } | {
-            kind: 'outside_business_hours';
-            business_hours: BusinessHoursInput;
-        } | null;
-        /**
-         * When a `schedule` workflow runs; required for it and only for it.
-         */
-        schedule?: {
-            /**
-             * IANA time zone of every time.
-             */
-            timezone: string;
-            /**
-             * Each time and its days; each time of each day at most once.
-             */
-            times: Array<{
-                /**
-                 * Quarter hour it runs, `HH:MM`.
-                 */
-                time: string;
-                /**
-                 * Days it runs at that time, 0 for Sunday to 6 for Saturday.
-                 */
-                weekdays: Array<number>;
-            }>;
-        };
-        /**
-         * Seconds without activity before starting the flow: since the last team reply for team_message_unanswered, or the last message or reaction from either side for conversation_inactive.
-         */
-        inactivity_seconds?: number;
-        /**
-         * Deprecated: read as a `channel` comparison in `condition`.
-         */
-        channel_ids?: Array<string>;
-        /**
-         * Deprecated, requests only: read as `condition` comparisons on `message_first`, `assignee` (nobody) and `message_type` (not `button`).
-         */
-        message_filters?: {
-            /**
-             * Match the contact writing first, before any message from the business, OR only_unassigned. Neither selected matches every message.
-             */
-            first_message?: boolean;
-            /**
-             * Match while nobody has the conversation; OR first_message when selected.
-             */
-            only_unassigned: boolean;
-            /**
-             * Not when the customer taps a button.
-             */
-            skip_buttons: boolean;
-        };
-        /**
-         * Deprecated, requests only: read as `condition` comparisons on `message_sender` and `message_text`.
-         */
-        sent_message_filters?: {
-            /**
-             * Who sent it: `person` (the team), `ai` (an AI agent, including its tools), `automation` (a workflow), `broadcast`, or `external_app` (another app connected to the channel). Each at most once.
-             */
-            senders: Array<'person' | 'ai' | 'automation' | 'broadcast' | 'external_app'>;
-            /**
-             * Only when the message contains this text, ignoring case, accents and repeated spaces.
-             */
-            text_contains?: string;
-        };
-        /**
-         * Deprecated, requests only: an `at_time` workflow is read as `schedule` with this one time.
-         */
-        at_time?: {
-            /**
-             * Quarter hour it runs, `HH:MM`.
-             */
-            time: string;
-            /**
-             * IANA time zone of `time` and `weekdays`.
-             */
-            timezone: string;
-            /**
-             * Days it runs, 0 for Sunday to 6 for Saturday. Each at most once.
-             */
-            weekdays: Array<number>;
-        };
-        /**
-         * Deprecated, requests only: read as `condition` comparisons on `assignee` and `conversation_status`.
-         */
-        conversation_filters?: {
-            /**
-             * Members the conversation is assigned to. Required for `at_time`; omitted on `conversation_assigned`, any member. See `GET /members`.
-             */
-            assigned_user_ids?: Array<string>;
-            /**
-             * Only open conversations.
-             */
-            only_open: boolean;
-        };
-        /**
-         * The steps and how they connect.
-         */
-        flow: {
-            /**
-             * ID of the first step.
-             */
-            entry: string;
-            /**
-             * One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-             */
-            steps: Array<{
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'send_message';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
-                /**
-                 * Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'ask_question';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
-                /**
-                 * Name the answer is kept under, for a later `decision` to compare as a `variable`.
-                 */
-                answer_key: string;
-                /**
-                 * Buttons or list options, WhatsApp only. Empty for a free-text answer, which goes to `next`.
-                 */
-                choices: Array<{
-                    /**
-                     * Step ID: letters, digits, `_` or `-`, up to 64.
-                     */
-                    id: string;
-                    /**
-                     * Button text, up to 20 characters.
-                     */
-                    label: string;
-                    /**
-                     * Step to run when the contact picks it.
-                     */
-                    next: string | null;
-                }>;
-                /**
-                 * How long to wait for the answer, up to 7 days.
-                 */
-                timeout_seconds: number;
-                /**
-                 * Step to run when no answer arrives in time.
-                 */
-                on_timeout: string | null;
-                /**
-                 * Step to run when the answer matches no option.
-                 */
-                on_invalid: string | null;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                kind: 'decision';
-                /**
-                 * Branches in the order they are checked; the first that holds is taken.
-                 */
-                branches: Array<{
-                    /**
-                     * Step ID: letters, digits, `_` or `-`, up to 64.
-                     */
-                    id: string;
-                    /**
-                     * Optional branch name, unique within the decision. The editor numbers unnamed branches. The fallback names “Si no”, “Otherwise”, “If none match”, “Si ninguna coincide” are reserved. Comparison ignores case and surrounding whitespace.
-                     */
-                    name?: string;
-                    condition: ConditionInput;
-                    /**
-                     * Step to run when this branch is the first whose condition holds.
-                     */
-                    next: string | null;
-                }>;
-                /**
-                 * Step to run when no branch holds («Si no»); null ends the flow.
-                 */
-                next: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'branch';
-                /**
-                 * Name the answer is kept under, for a later `decision` to compare as a `variable`.
-                 */
-                answer_key?: string;
-                /**
-                 * How the answer is compared. With `answer_key` and `value`.
-                 */
-                operator?: 'equals' | 'contains' | 'exists';
-                /**
-                 * Value compared with the answer.
-                 */
-                value?: string;
-                /**
-                 * Holds while the business is open at the moment the step runs. Send it instead of `answer_key`, `operator` and `value`.
-                 */
-                business_hours?: BusinessHoursInput;
-                /**
-                 * Step to run when the condition does not hold; `next` when it does.
-                 */
-                otherwise: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'wait';
-                /**
-                 * Delay, up to 7 days.
-                 */
-                seconds: number;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'assign_user';
-                /**
-                 * Member who takes the conversation. See `GET /members`.
-                 */
-                user_id: string;
-                /**
-                 * Members who take new conversations in turn, when there are two or more.
-                 */
-                user_ids?: Array<string>;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'assign_agent';
-                /**
-                 * AI agent that answers the conversation.
-                 */
-                agent_id: string;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'close_conversation';
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'end';
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'answer_call';
-                /**
-                 * AI agent that answers the call, in a `call_received` workflow. The conversation keeps whoever holds it.
-                 */
-                agent_id: string;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'decline_call';
-                /**
-                 * In a `call_received` workflow: Ricky rejects the call and sends this text to the caller's WhatsApp chat.
-                 */
-                text: string;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'turn_on_ai';
-                /**
-                 * Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
-                 */
-                agent_id: string;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'turn_off_ai';
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'send_whatsapp_template';
-                template: {
-                    /**
-                     * WhatsApp channel it sends from. See `GET /channels`.
-                     */
-                    channel_id: string;
-                    /**
-                     * Template ID at Meta.
-                     */
-                    template_id: string;
-                    /**
-                     * Template name.
-                     */
-                    template_name: string;
-                    /**
-                     * Template language code.
-                     */
-                    language: string;
-                    /**
-                     * Value each template variable takes: a contact datum or a fixed `text`.
-                     */
-                    parameters: {
-                        [key: string]: 'customer_first_name' | {
-                            text: string;
-                        };
-                    };
-                    /**
-                     * `true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.
-                     */
-                    has_header_image?: boolean;
-                    /**
-                     * The header image, when the template has one.
-                     */
-                    header_media?: {
-                        /**
-                         * A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it.
-                         */
-                        attachment_id: string;
-                        /**
-                         * File name.
-                         */
-                        file_name: string;
-                        /**
-                         * Media type of the file, as Ricky stored it; another is refused.
-                         */
-                        mime_type: string;
-                        /**
-                         * Size in bytes, as Ricky stored it; another is refused.
-                         */
-                        size: number;
+        format: 2;
+        triggers: Array<{
+            kind: 'schedule';
+            config: {
+                audience?: {
+                    kind: 'conversations';
+                } | {
+                    kind: 'conversations';
+                    selection: 'all';
+                } | {
+                    kind: 'conversations';
+                    selection: 'matching';
+                    condition?: WorkflowV2DraftConditionInput;
+                } | {
+                    kind: 'connector';
+                    source_id?: string;
+                    parameters?: {
+                        [key: string]: unknown;
                     };
                 };
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
+                times?: Array<{
+                    time?: string;
+                    weekdays?: Array<number>;
+                }>;
+                timezone?: string;
+            };
+        } | {
+            kind: 'call_received';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_assigned';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_inactive';
+            config: {
+                inactivity_seconds?: number;
+            };
+        } | {
+            kind: 'conversation_opened';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'first_message_received';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'message_received';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'message_sent';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'team_message_unanswered';
+            config: {
+                inactivity_seconds?: number;
+            };
+        } | {
+            kind: 'outbound_message_sent';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'assignee_changed';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_opening';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_closed';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_reopened';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'call_ended';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'post_comment';
+            config: {
+                channel_id?: string;
+                post_external_id?: string;
+                keywords?: Array<string>;
+            };
+        }>;
+        condition?: WorkflowV2DraftConditionInput | null;
+        flow?: {
+            entry?: string;
+            steps?: Array<{
+                id: string;
+                kind: 'end';
+                next?: string | null;
+            } | {
+                text?: string;
                 on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
+                kind: 'send_message';
+                next?: string | null;
+            } | {
+                template?: {
+                    id?: string;
+                    next?: string | null;
+                    kind?: 'send_whatsapp_template';
+                    channel_id?: string;
+                    template_id?: string;
+                    template_name?: string;
+                    language?: string;
+                    header_media?: {
+                        file_name?: string;
+                        mime_type?: string;
+                        size?: number;
+                        attachment_id?: string;
+                    };
+                    parameters?: {
+                        [key: string]: 'appointment_start' | 'branch_name' | 'customer_first_name' | {
+                            text?: string;
+                        };
+                    };
+                };
+                on_failure?: string | null;
+                id: string;
+                kind: 'send_whatsapp_template';
+                next?: string | null;
+            } | {
+                text?: string;
+                answer_key?: string;
+                choices?: Array<{
+                    id?: string;
+                    label?: string;
+                    next?: string | null;
+                }>;
+                timeout_seconds?: number;
+                on_invalid?: string | null;
+                on_timeout?: string | null;
+                on_failure?: string | null;
+                id: string;
+                kind: 'ask_question';
+                next?: string | null;
+            } | {
+                branches?: Array<{
+                    id?: string;
+                    name?: string;
+                    condition?: WorkflowV2DraftConditionInput;
+                    next?: string | null;
+                }>;
+                id: string;
+                kind: 'decision';
+                next?: string | null;
+            } | {
+                seconds?: number;
+                id: string;
+                kind: 'wait';
+                next?: string | null;
+            } | {
+                user_id?: string;
+                user_ids?: Array<string>;
+                target?: 'message_sender';
+                on_failure?: string | null;
+                id: string;
+                kind: 'assign_user';
+                next?: string | null;
+            } | {
+                agent_id?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'assign_agent';
+                next?: string | null;
+            } | {
+                only_if_opened_by_send?: boolean;
+                on_failure?: string | null;
+                id: string;
+                kind: 'close_conversation';
+                next?: string | null;
+            } | {
+                agent_id?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'turn_on_ai';
+                next?: string | null;
+            } | {
+                on_failure?: string | null;
+                id: string;
+                kind: 'turn_off_ai';
+                next?: string | null;
+            } | {
+                agent_id?: string;
+                id: string;
+                kind: 'answer_call';
+                next?: string | null;
+            } | {
+                text?: string;
+                id: string;
+                kind: 'decline_call';
+                next?: string | null;
+            } | {
+                tag_id?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'add_contact_tag';
+                next?: string | null;
+            } | {
+                tag_id?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'remove_contact_tag';
+                next?: string | null;
+            } | {
+                field_definition_id?: string;
+                change?: {
+                    kind: 'set';
+                    value?: string | number | boolean | Array<string>;
+                } | {
+                    kind: 'clear';
+                };
+                on_failure?: string | null;
+                id: string;
+                kind: 'set_contact_field';
+                next?: string | null;
+            } | {
+                on_failure?: string | null;
+                id: string;
+                kind: 'clear_assignee';
+                next?: string | null;
+            } | {
+                text?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'add_internal_note';
+                next?: string | null;
+            } | {
+                method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+                url?: string;
+                headers?: Array<{
+                    name: string;
+                    value: string;
+                }>;
+                secret_headers?: Array<{
+                    name: string;
+                    secret_ref?: string;
+                    value?: string;
+                }>;
+                body?: string | null;
+                timeout_seconds?: number;
+                save_response?: Array<{
+                    path: string;
+                    answer_key: string;
+                }>;
+                on_failure?: string | null;
+                id: string;
+                kind: 'send_http_request';
+                next?: string | null;
+            } | {
+                on_failure?: string | null;
+                id: string;
+                kind: 'reopen_conversation';
+                next?: string | null;
+            } | {
+                file_id?: string;
+                caption?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'send_file';
+                next?: string | null;
+            } | {
+                text?: string;
+                id: string;
                 kind: 'reply_comment_public';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
+                next?: string | null;
             } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
+                text?: string;
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
                 kind: 'send_comment_private_reply';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
+                next?: string | null;
             }>;
         };
+        /**
+         * What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
+         */
+        exit_conditions?: Array<'contact_wrote' | 'person_wrote' | 'conversation_closed' | 'conversation_reassigned'>;
     };
 };
 
@@ -6799,484 +5998,307 @@ export type UpdateWorkflow = {
      */
     name?: string;
     /**
-     * Replaces the whole definition.
+     * Replaces the published definition.
      */
     definition?: {
-        /**
-         * The event that starts the workflow; `condition` decides whether that occurrence runs it. `conversation_opened` runs when a conversation opens; `first_message_received` when the contact writes first in a conversation, before any message from the business; `message_received` on every incoming message; `message_sent` within 15 minutes of an outgoing message, unless the contact replied first; `conversation_inactive` and `team_message_unanswered` after `inactivity_seconds`. `schedule` runs at each of its `schedule.times` on each conversation assigned then to a member its `condition` names with `assignee` `is`, which it requires. `conversation_assigned` runs when a conversation is assigned to a member; the assignment an AI handoff makes does not run it. Both take only `turn_on_ai`, `turn_off_ai`, `decision` and `end` steps, and only they take `turn_on_ai` and `turn_off_ai`. `call_received` decides who answers a WhatsApp call on the WhatsApp numbers with AI calls on that its `condition` names: its flow takes only `answer_call`, `decline_call` and `decision`s on `channel` and `time`, and the first active one that reaches a call step, in most recently published order, decides, over whoever holds the conversation. `at_time` is deprecated: read as `schedule`.
-         */
-        trigger: 'conversation_opened' | 'first_message_received' | 'message_received' | 'message_sent' | 'conversation_inactive' | 'team_message_unanswered' | 'schedule' | 'conversation_assigned' | 'call_received' | 'at_time';
-        /**
-         * Whether an occurrence of the trigger runs the workflow; null runs every occurrence on every channel.
-         */
-        condition: ConditionInput | {
-            kind: 'inside_business_hours';
-            business_hours: BusinessHoursInput;
-        } | {
-            kind: 'outside_business_hours';
-            business_hours: BusinessHoursInput;
-        } | null;
-        /**
-         * When a `schedule` workflow runs; required for it and only for it.
-         */
-        schedule?: {
-            /**
-             * IANA time zone of every time.
-             */
-            timezone: string;
-            /**
-             * Each time and its days; each time of each day at most once.
-             */
-            times: Array<{
-                /**
-                 * Quarter hour it runs, `HH:MM`.
-                 */
-                time: string;
-                /**
-                 * Days it runs at that time, 0 for Sunday to 6 for Saturday.
-                 */
-                weekdays: Array<number>;
-            }>;
-        };
-        /**
-         * Seconds without activity before starting the flow: since the last team reply for team_message_unanswered, or the last message or reaction from either side for conversation_inactive.
-         */
-        inactivity_seconds?: number;
-        /**
-         * Deprecated: read as a `channel` comparison in `condition`.
-         */
-        channel_ids?: Array<string>;
-        /**
-         * Deprecated, requests only: read as `condition` comparisons on `message_first`, `assignee` (nobody) and `message_type` (not `button`).
-         */
-        message_filters?: {
-            /**
-             * Match the contact writing first, before any message from the business, OR only_unassigned. Neither selected matches every message.
-             */
-            first_message?: boolean;
-            /**
-             * Match while nobody has the conversation; OR first_message when selected.
-             */
-            only_unassigned: boolean;
-            /**
-             * Not when the customer taps a button.
-             */
-            skip_buttons: boolean;
-        };
-        /**
-         * Deprecated, requests only: read as `condition` comparisons on `message_sender` and `message_text`.
-         */
-        sent_message_filters?: {
-            /**
-             * Who sent it: `person` (the team), `ai` (an AI agent, including its tools), `automation` (a workflow), `broadcast`, or `external_app` (another app connected to the channel). Each at most once.
-             */
-            senders: Array<'person' | 'ai' | 'automation' | 'broadcast' | 'external_app'>;
-            /**
-             * Only when the message contains this text, ignoring case, accents and repeated spaces.
-             */
-            text_contains?: string;
-        };
-        /**
-         * Deprecated, requests only: an `at_time` workflow is read as `schedule` with this one time.
-         */
-        at_time?: {
-            /**
-             * Quarter hour it runs, `HH:MM`.
-             */
-            time: string;
-            /**
-             * IANA time zone of `time` and `weekdays`.
-             */
-            timezone: string;
-            /**
-             * Days it runs, 0 for Sunday to 6 for Saturday. Each at most once.
-             */
-            weekdays: Array<number>;
-        };
-        /**
-         * Deprecated, requests only: read as `condition` comparisons on `assignee` and `conversation_status`.
-         */
-        conversation_filters?: {
-            /**
-             * Members the conversation is assigned to. Required for `at_time`; omitted on `conversation_assigned`, any member. See `GET /members`.
-             */
-            assigned_user_ids?: Array<string>;
-            /**
-             * Only open conversations.
-             */
-            only_open: boolean;
-        };
-        /**
-         * The steps and how they connect.
-         */
-        flow: {
-            /**
-             * ID of the first step.
-             */
-            entry: string;
-            /**
-             * One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
-             */
-            steps: Array<{
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'send_message';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
-                /**
-                 * Step to run when the message does not reach the customer: the reply window is closed, the provider refuses it, or no outcome arrives within an hour. When present (a step or null), the message waits for the provider before going on; null ends the run failed. Absent: the message is queued and the run goes on, as before this field existed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'ask_question';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
-                /**
-                 * Name the answer is kept under, for a later `decision` to compare as a `variable`.
-                 */
-                answer_key: string;
-                /**
-                 * Buttons or list options, WhatsApp only. Empty for a free-text answer, which goes to `next`.
-                 */
-                choices: Array<{
-                    /**
-                     * Step ID: letters, digits, `_` or `-`, up to 64.
-                     */
-                    id: string;
-                    /**
-                     * Button text, up to 20 characters.
-                     */
-                    label: string;
-                    /**
-                     * Step to run when the contact picks it.
-                     */
-                    next: string | null;
-                }>;
-                /**
-                 * How long to wait for the answer, up to 7 days.
-                 */
-                timeout_seconds: number;
-                /**
-                 * Step to run when no answer arrives in time.
-                 */
-                on_timeout: string | null;
-                /**
-                 * Step to run when the answer matches no option.
-                 */
-                on_invalid: string | null;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                kind: 'decision';
-                /**
-                 * Branches in the order they are checked; the first that holds is taken.
-                 */
-                branches: Array<{
-                    /**
-                     * Step ID: letters, digits, `_` or `-`, up to 64.
-                     */
-                    id: string;
-                    /**
-                     * Optional branch name, unique within the decision. The editor numbers unnamed branches. The fallback names “Si no”, “Otherwise”, “If none match”, “Si ninguna coincide” are reserved. Comparison ignores case and surrounding whitespace.
-                     */
-                    name?: string;
-                    condition: ConditionInput;
-                    /**
-                     * Step to run when this branch is the first whose condition holds.
-                     */
-                    next: string | null;
-                }>;
-                /**
-                 * Step to run when no branch holds («Si no»); null ends the flow.
-                 */
-                next: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'branch';
-                /**
-                 * Name the answer is kept under, for a later `decision` to compare as a `variable`.
-                 */
-                answer_key?: string;
-                /**
-                 * How the answer is compared. With `answer_key` and `value`.
-                 */
-                operator?: 'equals' | 'contains' | 'exists';
-                /**
-                 * Value compared with the answer.
-                 */
-                value?: string;
-                /**
-                 * Holds while the business is open at the moment the step runs. Send it instead of `answer_key`, `operator` and `value`.
-                 */
-                business_hours?: BusinessHoursInput;
-                /**
-                 * Step to run when the condition does not hold; `next` when it does.
-                 */
-                otherwise: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'wait';
-                /**
-                 * Delay, up to 7 days.
-                 */
-                seconds: number;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'assign_user';
-                /**
-                 * Member who takes the conversation. See `GET /members`.
-                 */
-                user_id: string;
-                /**
-                 * Members who take new conversations in turn, when there are two or more.
-                 */
-                user_ids?: Array<string>;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'assign_agent';
-                /**
-                 * AI agent that answers the conversation.
-                 */
-                agent_id: string;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'close_conversation';
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'end';
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'answer_call';
-                /**
-                 * AI agent that answers the call, in a `call_received` workflow. The conversation keeps whoever holds it.
-                 */
-                agent_id: string;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'decline_call';
-                /**
-                 * In a `call_received` workflow: Ricky rejects the call and sends this text to the caller's WhatsApp chat.
-                 */
-                text: string;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'turn_on_ai';
-                /**
-                 * Turns the AI on in the conversation with this AI agent; the conversation stays assigned to its member. If the contact wrote last, the agent answers at once. It turns off when a member writes in the conversation.
-                 */
-                agent_id: string;
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'turn_off_ai';
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
-                on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
-                id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
-                kind: 'send_whatsapp_template';
-                template: {
-                    /**
-                     * WhatsApp channel it sends from. See `GET /channels`.
-                     */
-                    channel_id: string;
-                    /**
-                     * Template ID at Meta.
-                     */
-                    template_id: string;
-                    /**
-                     * Template name.
-                     */
-                    template_name: string;
-                    /**
-                     * Template language code.
-                     */
-                    language: string;
-                    /**
-                     * Value each template variable takes: a contact datum or a fixed `text`.
-                     */
-                    parameters: {
-                        [key: string]: 'customer_first_name' | {
-                            text: string;
-                        };
-                    };
-                    /**
-                     * `true` keeps the header image this step (same `id`) already has when a definition is replaced; send `header_media` for another image.
-                     */
-                    has_header_image?: boolean;
-                    /**
-                     * The header image, when the template has one.
-                     */
-                    header_media?: {
-                        /**
-                         * A header file of this organization, as `POST /workflow-header-files` answers it or a workflow version names it.
-                         */
-                        attachment_id: string;
-                        /**
-                         * File name.
-                         */
-                        file_name: string;
-                        /**
-                         * Media type of the file, as Ricky stored it; another is refused.
-                         */
-                        mime_type: string;
-                        /**
-                         * Size in bytes, as Ricky stored it; another is refused.
-                         */
-                        size: number;
+        format: 2;
+        triggers: Array<{
+            kind: 'schedule';
+            config: {
+                audience?: {
+                    kind: 'conversations';
+                } | {
+                    kind: 'conversations';
+                    selection: 'all';
+                } | {
+                    kind: 'conversations';
+                    selection: 'matching';
+                    condition?: WorkflowV2DraftConditionInput;
+                } | {
+                    kind: 'connector';
+                    source_id?: string;
+                    parameters?: {
+                        [key: string]: unknown;
                     };
                 };
-                /**
-                 * Step to run when this step fails for good («Si falla»); null ends the run failed.
-                 */
+                times?: Array<{
+                    time?: string;
+                    weekdays?: Array<number>;
+                }>;
+                timezone?: string;
+            };
+        } | {
+            kind: 'call_received';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_assigned';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_inactive';
+            config: {
+                inactivity_seconds?: number;
+            };
+        } | {
+            kind: 'conversation_opened';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'first_message_received';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'message_received';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'message_sent';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'team_message_unanswered';
+            config: {
+                inactivity_seconds?: number;
+            };
+        } | {
+            kind: 'outbound_message_sent';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'assignee_changed';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_opening';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_closed';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'conversation_reopened';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'call_ended';
+            config: {
+                [key: string]: never;
+            };
+        } | {
+            kind: 'post_comment';
+            config: {
+                channel_id?: string;
+                post_external_id?: string;
+                keywords?: Array<string>;
+            };
+        }>;
+        condition?: WorkflowV2DraftConditionInput | null;
+        flow?: {
+            entry?: string;
+            steps?: Array<{
+                id: string;
+                kind: 'end';
+                next?: string | null;
+            } | {
+                text?: string;
                 on_failure?: string | null;
-            } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
+                kind: 'send_message';
+                next?: string | null;
+            } | {
+                template?: {
+                    id?: string;
+                    next?: string | null;
+                    kind?: 'send_whatsapp_template';
+                    channel_id?: string;
+                    template_id?: string;
+                    template_name?: string;
+                    language?: string;
+                    header_media?: {
+                        file_name?: string;
+                        mime_type?: string;
+                        size?: number;
+                        attachment_id?: string;
+                    };
+                    parameters?: {
+                        [key: string]: 'appointment_start' | 'branch_name' | 'customer_first_name' | {
+                            text?: string;
+                        };
+                    };
+                };
+                on_failure?: string | null;
+                id: string;
+                kind: 'send_whatsapp_template';
+                next?: string | null;
+            } | {
+                text?: string;
+                answer_key?: string;
+                choices?: Array<{
+                    id?: string;
+                    label?: string;
+                    next?: string | null;
+                }>;
+                timeout_seconds?: number;
+                on_invalid?: string | null;
+                on_timeout?: string | null;
+                on_failure?: string | null;
+                id: string;
+                kind: 'ask_question';
+                next?: string | null;
+            } | {
+                branches?: Array<{
+                    id?: string;
+                    name?: string;
+                    condition?: WorkflowV2DraftConditionInput;
+                    next?: string | null;
+                }>;
+                id: string;
+                kind: 'decision';
+                next?: string | null;
+            } | {
+                seconds?: number;
+                id: string;
+                kind: 'wait';
+                next?: string | null;
+            } | {
+                user_id?: string;
+                user_ids?: Array<string>;
+                target?: 'message_sender';
+                on_failure?: string | null;
+                id: string;
+                kind: 'assign_user';
+                next?: string | null;
+            } | {
+                agent_id?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'assign_agent';
+                next?: string | null;
+            } | {
+                only_if_opened_by_send?: boolean;
+                on_failure?: string | null;
+                id: string;
+                kind: 'close_conversation';
+                next?: string | null;
+            } | {
+                agent_id?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'turn_on_ai';
+                next?: string | null;
+            } | {
+                on_failure?: string | null;
+                id: string;
+                kind: 'turn_off_ai';
+                next?: string | null;
+            } | {
+                agent_id?: string;
+                id: string;
+                kind: 'answer_call';
+                next?: string | null;
+            } | {
+                text?: string;
+                id: string;
+                kind: 'decline_call';
+                next?: string | null;
+            } | {
+                tag_id?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'add_contact_tag';
+                next?: string | null;
+            } | {
+                tag_id?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'remove_contact_tag';
+                next?: string | null;
+            } | {
+                field_definition_id?: string;
+                change?: {
+                    kind: 'set';
+                    value?: string | number | boolean | Array<string>;
+                } | {
+                    kind: 'clear';
+                };
+                on_failure?: string | null;
+                id: string;
+                kind: 'set_contact_field';
+                next?: string | null;
+            } | {
+                on_failure?: string | null;
+                id: string;
+                kind: 'clear_assignee';
+                next?: string | null;
+            } | {
+                text?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'add_internal_note';
+                next?: string | null;
+            } | {
+                method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+                url?: string;
+                headers?: Array<{
+                    name: string;
+                    value: string;
+                }>;
+                secret_headers?: Array<{
+                    name: string;
+                    secret_ref?: string;
+                    value?: string;
+                }>;
+                body?: string | null;
+                timeout_seconds?: number;
+                save_response?: Array<{
+                    path: string;
+                    answer_key: string;
+                }>;
+                on_failure?: string | null;
+                id: string;
+                kind: 'send_http_request';
+                next?: string | null;
+            } | {
+                on_failure?: string | null;
+                id: string;
+                kind: 'reopen_conversation';
+                next?: string | null;
+            } | {
+                file_id?: string;
+                caption?: string;
+                on_failure?: string | null;
+                id: string;
+                kind: 'send_file';
+                next?: string | null;
+            } | {
+                text?: string;
+                id: string;
                 kind: 'reply_comment_public';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
+                next?: string | null;
             } | {
-                /**
-                 * Step ID: letters, digits, `_` or `-`, up to 64.
-                 */
+                text?: string;
                 id: string;
-                /**
-                 * Step to run next; null ends the flow.
-                 */
-                next: string | null;
                 kind: 'send_comment_private_reply';
-                /**
-                 * Text sent to the contact.
-                 */
-                text: string;
+                next?: string | null;
             }>;
         };
+        /**
+         * What ends a run of this workflow while it is in progress: contact_wrote (the contact wrote anything but the answer to a question of the workflow), person_wrote (a team member wrote), conversation_closed, conversation_reassigned (a person changed the assignee). Omit it to keep conversation_closed and conversation_reassigned for runs a message started and none for runs no message started; pausing or deleting the workflow always ends its runs.
+         */
+        exit_conditions?: Array<'contact_wrote' | 'person_wrote' | 'conversation_closed' | 'conversation_reassigned'>;
     };
 };
 
@@ -7715,6 +6737,20 @@ export type UpdateTemplate = {
          */
         phone_number: string;
     }>;
+};
+
+/**
+ * A file for the header of a WhatsApp template step.
+ */
+export type UploadWorkflowHeaderFile = {
+    /**
+     * Public HTTPS address Ricky downloads the file from. It must not redirect or resolve to a private address. Its `Content-Type` must be a JPEG or PNG image (up to 5 MB), an MP4 or 3GP video (up to 16 MB), or a PDF or Office document (up to 100 MB), as WhatsApp accepts in a template header, and the file’s first bytes must be of that type.
+     */
+    url: string;
+    /**
+     * Name to keep for the file; defaults to the last part of the URL when it looks like a file name (letters, digits, `.`, `_` or `-`, and an extension), else `header`.
+     */
+    file_name?: string;
 };
 
 export type WorkflowV2DraftConditionInput = {
@@ -10188,8 +9224,6 @@ export type CreateWorkflowErrors = {
      * `idempotency_conflict`: The `Idempotency-Key` was used for a different request.
      *
      * `request_processing`: A request with this `Idempotency-Key` is still processing or ended in an unknown state.
-     *
-     * `requires_newer_api`: Use the workflow operation named in the message to work with this definition.
      */
     409: Error;
     /**
@@ -10313,10 +9347,6 @@ export type GetWorkflowErrors = {
      */
     404: Error;
     /**
-     * `requires_newer_api`: Use the workflow operation named in the message to work with this definition.
-     */
-    409: Error;
-    /**
      * `rate_limited`: More than 120 requests this minute with this key; see `Retry-After`.
      */
     429: Error;
@@ -10377,8 +9407,6 @@ export type UpdateWorkflowErrors = {
      */
     404: Error;
     /**
-     * `requires_newer_api`: Use the workflow operation named in the message to work with this definition.
-     *
      * `idempotency_conflict`: The `Idempotency-Key` was used for a different request.
      *
      * `request_processing`: A request with this `Idempotency-Key` is still processing or ended in an unknown state.
@@ -10451,10 +9479,6 @@ export type ActivateWorkflowErrors = {
      */
     404: Error;
     /**
-     * `requires_newer_api`: Use the workflow operation named in the message to work with this definition.
-     */
-    409: Error;
-    /**
      * `rule_violation`: The request breaks a business rule; `message` says which.
      */
     422: Error;
@@ -10510,10 +9534,6 @@ export type PauseWorkflowErrors = {
      * `not_found`: The resource does not exist in this organization.
      */
     404: Error;
-    /**
-     * `requires_newer_api`: Use the workflow operation named in the message to work with this definition.
-     */
-    409: Error;
     /**
      * `rate_limited`: More than 120 requests this minute with this key; see `Retry-After`.
      */
