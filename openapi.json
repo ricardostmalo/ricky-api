@@ -30571,6 +30571,84 @@
                                 "kind"
                               ],
                               "description": "Turns the AI off in the conversation, whoever turned it on."
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                                  "description": "Step ID: letters, digits, `_` or `-`, up to 64."
+                                },
+                                "next": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run next; null ends the flow."
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "reply_comment_public"
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024,
+                                  "description": "Text sent to the contact."
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "next",
+                                "kind",
+                                "text"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                                  "description": "Step ID: letters, digits, `_` or `-`, up to 64."
+                                },
+                                "next": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Step to run next; null ends the flow."
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "send_comment_private_reply"
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024,
+                                  "description": "Text sent to the contact."
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "next",
+                                "kind",
+                                "text"
+                              ]
                             }
                           ],
                           "description": "One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target."
@@ -33630,6 +33708,38 @@
                         "config"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "post_comment"
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "channel_id": {
+                              "type": "string"
+                            },
+                            "post_external_id": {
+                              "type": "string"
+                            },
+                            "keywords": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "config"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
@@ -34570,6 +34680,60 @@
                             "kind": {
                               "type": "string",
                               "const": "send_file"
+                            },
+                            "next": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "reply_comment_public"
+                            },
+                            "next": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "send_comment_private_reply"
                             },
                             "next": {
                               "type": [
@@ -40631,6 +40795,86 @@
                           ],
                           "additionalProperties": false,
                           "description": "Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                              "description": "Step ID: letters, digits, `_` or `-`, up to 64."
+                            },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run next; null ends the flow."
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "reply_comment_public"
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "Text sent to the contact."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "next",
+                            "kind",
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                              "description": "Step ID: letters, digits, `_` or `-`, up to 64."
+                            },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run next; null ends the flow."
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "send_comment_private_reply"
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "Text sent to the contact."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "next",
+                            "kind",
+                            "text"
+                          ],
+                          "additionalProperties": false
                         }
                       ],
                       "description": "One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target."
@@ -41947,6 +42191,86 @@
                           ],
                           "additionalProperties": false,
                           "description": "Sends a WhatsApp template. A request names an uploaded header with `header_media`, or keeps the stored one with `has_header_image`."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                              "description": "Step ID: letters, digits, `_` or `-`, up to 64."
+                            },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run next; null ends the flow."
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "reply_comment_public"
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "Text sent to the contact."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "next",
+                            "kind",
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                              "description": "Step ID: letters, digits, `_` or `-`, up to 64."
+                            },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Step to run next; null ends the flow."
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "send_comment_private_reply"
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "Text sent to the contact."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "next",
+                            "kind",
+                            "text"
+                          ],
+                          "additionalProperties": false
                         }
                       ],
                       "description": "One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target."
@@ -45248,6 +45572,38 @@
                         "config"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "post_comment"
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "channel_id": {
+                              "type": "string"
+                            },
+                            "post_external_id": {
+                              "type": "string"
+                            },
+                            "keywords": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "config"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
@@ -46188,6 +46544,60 @@
                             "kind": {
                               "type": "string",
                               "const": "send_file"
+                            },
+                            "next": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "reply_comment_public"
+                            },
+                            "next": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "const": "send_comment_private_reply"
                             },
                             "next": {
                               "type": [

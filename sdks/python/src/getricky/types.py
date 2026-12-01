@@ -4253,6 +4253,46 @@ class WorkflowDefinitionFlowSteps12(TypedDict):
     """
 
 
+class WorkflowDefinitionFlowSteps13(TypedDict):
+    """
+    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
+    """
+
+    id: str
+    """
+    Step ID: letters, digits, `_` or `-`, up to 64.
+    """
+    next: Optional[str]
+    """
+    Step to run next; null ends the flow.
+    """
+    kind: Literal["reply_comment_public"]
+    text: str
+    """
+    Text sent to the contact.
+    """
+
+
+class WorkflowDefinitionFlowSteps14(TypedDict):
+    """
+    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
+    """
+
+    id: str
+    """
+    Step ID: letters, digits, `_` or `-`, up to 64.
+    """
+    next: Optional[str]
+    """
+    Step to run next; null ends the flow.
+    """
+    kind: Literal["send_comment_private_reply"]
+    text: str
+    """
+    Text sent to the contact.
+    """
+
+
 class WorkflowDefinition1Trigger(TypedDict):
     kind: Literal["daily"]
     time: str
@@ -5088,6 +5128,17 @@ class WorkflowDraftDocumentWorkflowDraftDocument1Triggers14(TypedDict, closed=Tr
     config: Dict[str, Any]
 
 
+class WorkflowDraftDocumentWorkflowDraftDocument1Triggers15Config(TypedDict, closed=True):
+    channel_id: NotRequired[str]
+    post_external_id: NotRequired[str]
+    keywords: NotRequired[List[str]]
+
+
+class WorkflowDraftDocumentWorkflowDraftDocument1Triggers15(TypedDict, closed=True):
+    kind: Literal["post_comment"]
+    config: WorkflowDraftDocumentWorkflowDraftDocument1Triggers15Config
+
+
 class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps(TypedDict, closed=True):
     id: str
     kind: Literal["end"]
@@ -5306,6 +5357,20 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps20(TypedDict, closed=T
     on_failure: NotRequired[Optional[str]]
     id: str
     kind: Literal["send_file"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps21(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
+    kind: Literal["reply_comment_public"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps22(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
+    kind: Literal["send_comment_private_reply"]
     next: NotRequired[Optional[str]]
 
 
@@ -7503,6 +7568,46 @@ class CreateWorkflowDefinitionFlowSteps13(TypedDict, closed=True):
     """
 
 
+class CreateWorkflowDefinitionFlowSteps14(TypedDict, closed=True):
+    """
+    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
+    """
+
+    id: str
+    """
+    Step ID: letters, digits, `_` or `-`, up to 64.
+    """
+    next: Optional[str]
+    """
+    Step to run next; null ends the flow.
+    """
+    kind: Literal["reply_comment_public"]
+    text: str
+    """
+    Text sent to the contact.
+    """
+
+
+class CreateWorkflowDefinitionFlowSteps15(TypedDict, closed=True):
+    """
+    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
+    """
+
+    id: str
+    """
+    Step ID: letters, digits, `_` or `-`, up to 64.
+    """
+    next: Optional[str]
+    """
+    Step to run next; null ends the flow.
+    """
+    kind: Literal["send_comment_private_reply"]
+    text: str
+    """
+    Text sent to the contact.
+    """
+
+
 class UpdateWorkflowDefinitionCondition(TypedDict, closed=True):
     """
     Deprecated: read as a `time` comparison, `within` or `outside`.
@@ -8008,6 +8113,46 @@ class UpdateWorkflowDefinitionFlowSteps13(TypedDict, closed=True):
     on_failure: NotRequired[Optional[str]]
     """
     Step to run when this step fails for good («Si falla»); null ends the run failed.
+    """
+
+
+class UpdateWorkflowDefinitionFlowSteps14(TypedDict, closed=True):
+    """
+    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
+    """
+
+    id: str
+    """
+    Step ID: letters, digits, `_` or `-`, up to 64.
+    """
+    next: Optional[str]
+    """
+    Step to run next; null ends the flow.
+    """
+    kind: Literal["reply_comment_public"]
+    text: str
+    """
+    Text sent to the contact.
+    """
+
+
+class UpdateWorkflowDefinitionFlowSteps15(TypedDict, closed=True):
+    """
+    One step. `close_conversation`, `end`, `answer_call`, `decline_call`, `turn_on_ai` and `turn_off_ai` finish the flow; every other step continues at its target.
+    """
+
+    id: str
+    """
+    Step ID: letters, digits, `_` or `-`, up to 64.
+    """
+    next: Optional[str]
+    """
+    Step to run next; null ends the flow.
+    """
+    kind: Literal["send_comment_private_reply"]
+    text: str
+    """
+    Text sent to the contact.
     """
 
 
@@ -9042,6 +9187,17 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers14(TypedDict,
     config: Dict[str, Any]
 
 
+class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers15Config(TypedDict, closed=True):
+    channel_id: NotRequired[str]
+    post_external_id: NotRequired[str]
+    keywords: NotRequired[List[str]]
+
+
+class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers15(TypedDict, closed=True):
+    kind: Literal["post_comment"]
+    config: WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers15Config
+
+
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps(TypedDict, closed=True):
     id: str
     kind: Literal["end"]
@@ -9263,6 +9419,20 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps20(TypedDict
     next: NotRequired[Optional[str]]
 
 
+class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps21(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
+    kind: Literal["reply_comment_public"]
+    next: NotRequired[Optional[str]]
+
+
+class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps22(TypedDict, closed=True):
+    text: NotRequired[str]
+    id: str
+    kind: Literal["send_comment_private_reply"]
+    next: NotRequired[Optional[str]]
+
+
 class WorkflowExpectedDraftInput(TypedDict, closed=True):
     revision: Optional[str]
     head_id: Optional[str]
@@ -9357,7 +9527,7 @@ class WorkflowDefinitionFlow(TypedDict):
     """
     ID of the first step.
     """
-    steps: List[Union[WorkflowDefinitionFlowSteps, WorkflowDefinitionFlowSteps1, WorkflowDefinitionFlowSteps2, WorkflowDefinitionFlowSteps3, WorkflowDefinitionFlowSteps4, WorkflowDefinitionFlowSteps5, WorkflowDefinitionFlowSteps6, WorkflowDefinitionFlowSteps7, WorkflowDefinitionFlowSteps8, WorkflowDefinitionFlowSteps9, WorkflowDefinitionFlowSteps10, WorkflowDefinitionFlowSteps11, WorkflowDefinitionFlowSteps12]]
+    steps: List[Union[WorkflowDefinitionFlowSteps, WorkflowDefinitionFlowSteps1, WorkflowDefinitionFlowSteps2, WorkflowDefinitionFlowSteps3, WorkflowDefinitionFlowSteps4, WorkflowDefinitionFlowSteps5, WorkflowDefinitionFlowSteps6, WorkflowDefinitionFlowSteps7, WorkflowDefinitionFlowSteps8, WorkflowDefinitionFlowSteps9, WorkflowDefinitionFlowSteps10, WorkflowDefinitionFlowSteps11, WorkflowDefinitionFlowSteps12, WorkflowDefinitionFlowSteps13, WorkflowDefinitionFlowSteps14]]
 
 
 class WorkflowDefinition(TypedDict):
@@ -9534,12 +9704,12 @@ class WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps4(TypedDict, closed=Tr
 
 class WorkflowDraftDocumentWorkflowDraftDocument1Flow(TypedDict, closed=True):
     entry: NotRequired[str]
-    steps: NotRequired[List[Union[WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps1, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps2, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps3, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps4, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps5, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps6, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps7, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps8, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps9, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps10, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps11, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps12, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps13, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps14, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps15, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps16, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps17, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps18, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps19, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps20]]]
+    steps: NotRequired[List[Union[WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps1, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps2, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps3, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps4, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps5, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps6, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps7, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps8, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps9, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps10, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps11, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps12, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps13, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps14, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps15, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps16, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps17, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps18, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps19, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps20, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps21, WorkflowDraftDocumentWorkflowDraftDocument1FlowSteps22]]]
 
 
 class WorkflowDraftDocumentWorkflowDraftDocument1(TypedDict, closed=True):
     format: Literal[2]
-    triggers: List[Union[WorkflowDraftDocumentWorkflowDraftDocument1Triggers, WorkflowDraftDocumentWorkflowDraftDocument1Triggers1, WorkflowDraftDocumentWorkflowDraftDocument1Triggers2, WorkflowDraftDocumentWorkflowDraftDocument1Triggers3, WorkflowDraftDocumentWorkflowDraftDocument1Triggers4, WorkflowDraftDocumentWorkflowDraftDocument1Triggers5, WorkflowDraftDocumentWorkflowDraftDocument1Triggers6, WorkflowDraftDocumentWorkflowDraftDocument1Triggers7, WorkflowDraftDocumentWorkflowDraftDocument1Triggers8, WorkflowDraftDocumentWorkflowDraftDocument1Triggers9, WorkflowDraftDocumentWorkflowDraftDocument1Triggers10, WorkflowDraftDocumentWorkflowDraftDocument1Triggers11, WorkflowDraftDocumentWorkflowDraftDocument1Triggers12, WorkflowDraftDocumentWorkflowDraftDocument1Triggers13, WorkflowDraftDocumentWorkflowDraftDocument1Triggers14]]
+    triggers: List[Union[WorkflowDraftDocumentWorkflowDraftDocument1Triggers, WorkflowDraftDocumentWorkflowDraftDocument1Triggers1, WorkflowDraftDocumentWorkflowDraftDocument1Triggers2, WorkflowDraftDocumentWorkflowDraftDocument1Triggers3, WorkflowDraftDocumentWorkflowDraftDocument1Triggers4, WorkflowDraftDocumentWorkflowDraftDocument1Triggers5, WorkflowDraftDocumentWorkflowDraftDocument1Triggers6, WorkflowDraftDocumentWorkflowDraftDocument1Triggers7, WorkflowDraftDocumentWorkflowDraftDocument1Triggers8, WorkflowDraftDocumentWorkflowDraftDocument1Triggers9, WorkflowDraftDocumentWorkflowDraftDocument1Triggers10, WorkflowDraftDocumentWorkflowDraftDocument1Triggers11, WorkflowDraftDocumentWorkflowDraftDocument1Triggers12, WorkflowDraftDocumentWorkflowDraftDocument1Triggers13, WorkflowDraftDocumentWorkflowDraftDocument1Triggers14, WorkflowDraftDocumentWorkflowDraftDocument1Triggers15]]
     condition: NotRequired[Optional[WorkflowV2DraftCondition]]
     flow: NotRequired[WorkflowDraftDocumentWorkflowDraftDocument1Flow]
     exit_conditions: NotRequired[List[Literal["contact_wrote", "person_wrote", "conversation_closed", "conversation_reassigned"]]]
@@ -9661,7 +9831,7 @@ class CreateWorkflowDefinitionFlow(TypedDict, closed=True):
     """
     ID of the first step.
     """
-    steps: List[Union[CreateWorkflowDefinitionFlowSteps, CreateWorkflowDefinitionFlowSteps1, CreateWorkflowDefinitionFlowSteps2, CreateWorkflowDefinitionFlowSteps3, CreateWorkflowDefinitionFlowSteps4, CreateWorkflowDefinitionFlowSteps5, CreateWorkflowDefinitionFlowSteps6, CreateWorkflowDefinitionFlowSteps7, CreateWorkflowDefinitionFlowSteps8, CreateWorkflowDefinitionFlowSteps9, CreateWorkflowDefinitionFlowSteps10, CreateWorkflowDefinitionFlowSteps11, CreateWorkflowDefinitionFlowSteps12, CreateWorkflowDefinitionFlowSteps13]]
+    steps: List[Union[CreateWorkflowDefinitionFlowSteps, CreateWorkflowDefinitionFlowSteps1, CreateWorkflowDefinitionFlowSteps2, CreateWorkflowDefinitionFlowSteps3, CreateWorkflowDefinitionFlowSteps4, CreateWorkflowDefinitionFlowSteps5, CreateWorkflowDefinitionFlowSteps6, CreateWorkflowDefinitionFlowSteps7, CreateWorkflowDefinitionFlowSteps8, CreateWorkflowDefinitionFlowSteps9, CreateWorkflowDefinitionFlowSteps10, CreateWorkflowDefinitionFlowSteps11, CreateWorkflowDefinitionFlowSteps12, CreateWorkflowDefinitionFlowSteps13, CreateWorkflowDefinitionFlowSteps14, CreateWorkflowDefinitionFlowSteps15]]
 
 
 class CreateWorkflowDefinition(TypedDict, closed=True):
@@ -9771,7 +9941,7 @@ class UpdateWorkflowDefinitionFlow(TypedDict, closed=True):
     """
     ID of the first step.
     """
-    steps: List[Union[UpdateWorkflowDefinitionFlowSteps, UpdateWorkflowDefinitionFlowSteps1, UpdateWorkflowDefinitionFlowSteps2, UpdateWorkflowDefinitionFlowSteps3, UpdateWorkflowDefinitionFlowSteps4, UpdateWorkflowDefinitionFlowSteps5, UpdateWorkflowDefinitionFlowSteps6, UpdateWorkflowDefinitionFlowSteps7, UpdateWorkflowDefinitionFlowSteps8, UpdateWorkflowDefinitionFlowSteps9, UpdateWorkflowDefinitionFlowSteps10, UpdateWorkflowDefinitionFlowSteps11, UpdateWorkflowDefinitionFlowSteps12, UpdateWorkflowDefinitionFlowSteps13]]
+    steps: List[Union[UpdateWorkflowDefinitionFlowSteps, UpdateWorkflowDefinitionFlowSteps1, UpdateWorkflowDefinitionFlowSteps2, UpdateWorkflowDefinitionFlowSteps3, UpdateWorkflowDefinitionFlowSteps4, UpdateWorkflowDefinitionFlowSteps5, UpdateWorkflowDefinitionFlowSteps6, UpdateWorkflowDefinitionFlowSteps7, UpdateWorkflowDefinitionFlowSteps8, UpdateWorkflowDefinitionFlowSteps9, UpdateWorkflowDefinitionFlowSteps10, UpdateWorkflowDefinitionFlowSteps11, UpdateWorkflowDefinitionFlowSteps12, UpdateWorkflowDefinitionFlowSteps13, UpdateWorkflowDefinitionFlowSteps14, UpdateWorkflowDefinitionFlowSteps15]]
 
 
 class UpdateWorkflowDefinition(TypedDict, closed=True):
@@ -9959,12 +10129,12 @@ class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps4(TypedDict,
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Flow(TypedDict, closed=True):
     entry: NotRequired[str]
-    steps: NotRequired[List[Union[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps1, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps2, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps3, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps4, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps5, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps6, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps7, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps8, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps9, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps10, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps11, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps12, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps13, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps14, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps15, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps16, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps17, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps18, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps19, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps20]]]
+    steps: NotRequired[List[Union[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps1, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps2, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps3, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps4, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps5, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps6, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps7, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps8, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps9, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps10, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps11, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps12, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps13, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps14, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps15, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps16, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps17, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps18, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps19, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps20, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps21, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1FlowSteps22]]]
 
 
 class WorkflowDraftDocumentInputWorkflowDraftDocumentInput1(TypedDict, closed=True):
     format: Literal[2]
-    triggers: List[Union[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers1, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers2, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers3, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers4, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers5, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers6, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers7, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers8, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers9, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers10, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers11, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers12, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers13, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers14]]
+    triggers: List[Union[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers1, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers2, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers3, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers4, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers5, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers6, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers7, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers8, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers9, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers10, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers11, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers12, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers13, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers14, WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Triggers15]]
     condition: NotRequired[Optional[WorkflowV2DraftConditionInput]]
     flow: NotRequired[WorkflowDraftDocumentInputWorkflowDraftDocumentInput1Flow]
     exit_conditions: NotRequired[List[Literal["contact_wrote", "person_wrote", "conversation_closed", "conversation_reassigned"]]]

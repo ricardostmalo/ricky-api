@@ -3855,6 +3855,34 @@ export type Workflow = {
                  * Step to run when this step fails for good («Si falla»); null ends the run failed.
                  */
                 on_failure?: string | null;
+            } | {
+                /**
+                 * Step ID: letters, digits, `_` or `-`, up to 64.
+                 */
+                id: string;
+                /**
+                 * Step to run next; null ends the flow.
+                 */
+                next: string | null;
+                kind: 'reply_comment_public';
+                /**
+                 * Text sent to the contact.
+                 */
+                text: string;
+            } | {
+                /**
+                 * Step ID: letters, digits, `_` or `-`, up to 64.
+                 */
+                id: string;
+                /**
+                 * Step to run next; null ends the flow.
+                 */
+                next: string | null;
+                kind: 'send_comment_private_reply';
+                /**
+                 * Text sent to the contact.
+                 */
+                text: string;
             }>;
         };
     } | {
@@ -4587,6 +4615,13 @@ export type WorkflowDraftDocument = {
         config: {
             [key: string]: never;
         };
+    } | {
+        kind: 'post_comment';
+        config: {
+            channel_id?: string;
+            post_external_id?: string;
+            keywords?: Array<string>;
+        };
     }>;
     condition?: WorkflowV2DraftCondition | null;
     flow?: {
@@ -4765,6 +4800,16 @@ export type WorkflowDraftDocument = {
             on_failure?: string | null;
             id: string;
             kind: 'send_file';
+            next?: string | null;
+        } | {
+            text?: string;
+            id: string;
+            kind: 'reply_comment_public';
+            next?: string | null;
+        } | {
+            text?: string;
+            id: string;
+            kind: 'send_comment_private_reply';
             next?: string | null;
         }>;
     };
@@ -6708,6 +6753,34 @@ export type CreateWorkflow = {
                  * Step to run when this step fails for good («Si falla»); null ends the run failed.
                  */
                 on_failure?: string | null;
+            } | {
+                /**
+                 * Step ID: letters, digits, `_` or `-`, up to 64.
+                 */
+                id: string;
+                /**
+                 * Step to run next; null ends the flow.
+                 */
+                next: string | null;
+                kind: 'reply_comment_public';
+                /**
+                 * Text sent to the contact.
+                 */
+                text: string;
+            } | {
+                /**
+                 * Step ID: letters, digits, `_` or `-`, up to 64.
+                 */
+                id: string;
+                /**
+                 * Step to run next; null ends the flow.
+                 */
+                next: string | null;
+                kind: 'send_comment_private_reply';
+                /**
+                 * Text sent to the contact.
+                 */
+                text: string;
             }>;
         };
     };
@@ -7174,6 +7247,34 @@ export type UpdateWorkflow = {
                  * Step to run when this step fails for good («Si falla»); null ends the run failed.
                  */
                 on_failure?: string | null;
+            } | {
+                /**
+                 * Step ID: letters, digits, `_` or `-`, up to 64.
+                 */
+                id: string;
+                /**
+                 * Step to run next; null ends the flow.
+                 */
+                next: string | null;
+                kind: 'reply_comment_public';
+                /**
+                 * Text sent to the contact.
+                 */
+                text: string;
+            } | {
+                /**
+                 * Step ID: letters, digits, `_` or `-`, up to 64.
+                 */
+                id: string;
+                /**
+                 * Step to run next; null ends the flow.
+                 */
+                next: string | null;
+                kind: 'send_comment_private_reply';
+                /**
+                 * Text sent to the contact.
+                 */
+                text: string;
             }>;
         };
     };
@@ -7994,6 +8095,13 @@ export type WorkflowDraftDocumentInput = {
         config: {
             [key: string]: never;
         };
+    } | {
+        kind: 'post_comment';
+        config: {
+            channel_id?: string;
+            post_external_id?: string;
+            keywords?: Array<string>;
+        };
     }>;
     condition?: WorkflowV2DraftConditionInput | null;
     flow?: {
@@ -8172,6 +8280,16 @@ export type WorkflowDraftDocumentInput = {
             on_failure?: string | null;
             id: string;
             kind: 'send_file';
+            next?: string | null;
+        } | {
+            text?: string;
+            id: string;
+            kind: 'reply_comment_public';
+            next?: string | null;
+        } | {
+            text?: string;
+            id: string;
+            kind: 'send_comment_private_reply';
             next?: string | null;
         }>;
     };
