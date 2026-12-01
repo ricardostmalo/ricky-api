@@ -6,6 +6,10 @@ URL: https://getricky.ai/en/docs/api/changelog
 
 This page records changes to the API. A breaking change only ships in a new path version and is announced here.
 
+## November 29, 2026
+
+**Assign the chat to whoever sent the message.** Backward-compatible change to v1. In a format-2 workflow with the `outbound_message_sent` trigger, an `assign_user` step accepts `"target": "message_sender"` in place of `user_id` and `user_ids`: it assigns the conversation to the person who sent the message that started the run. The step records `no_person_sender` when that message did not come from a person, and `assignee_changed` —without reassigning anything— when the conversation's assignee already changed after that send. In history, an `assign_user` visit can carry those two statuses. See [Workflows](./workflows.md#steps).
+
 ## November 28, 2026
 
 **Upload a template step's header.** `POST /workflow-header-files` downloads a file from `url` (a JPEG or PNG image up to 5 MB, an MP4 or 3GP video up to 16 MB, a PDF or Office document up to 100 MB, its first bytes of that type) and answers `attachment_id`, `file_name`, `mime_type` and `size` for the `header_media` of a `send_whatsapp_template` step, in a draft, `POST /workflows` or `PATCH /workflows/{workflow_id}`. The type and size of `header_media` are always those Ricky stored: a draft whose `header_media` claims others now gets `400 invalid_input`, as the complete routes already did. See [Workflows](./workflows.md).
