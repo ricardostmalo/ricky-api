@@ -12,30 +12,28 @@ La clave necesita el permiso `workflows:read` para leer y `workflows:write` para
 
 Ricky inicia cada ejecución por un evento. No hay una operación para iniciar un workflow desde tu sistema.
 
-Un workflow de conversación tiene tres partes:
+Una definición de workflow en formato 2 tiene cuatro partes:
 
-* `trigger`: el evento que lo arranca.
+* `format`: siempre `2`.
+* `triggers`: uno o más eventos que lo arrancan, cada uno con `{ "kind": "…", "config": {} }`.
 * `condition`: la pregunta de sí o no que decide si esa ocurrencia del evento lo ejecuta ([Condiciones](#condiciones)). Con `null`, se ejecuta en cada ocurrencia y en todos los canales, también en los que conectes después.
 * `flow`: los pasos que sigue ([Los pasos](#los-pasos)).
 
-| Tipo           | `trigger`                 | Se ejecuta cuando                                                                                                                                              |
-| -------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `conversation` | `conversation_opened`     | Una conversación empieza, o se reabre con un mensaje del contacto.                                                                                             |
-| `conversation` | `first_message_received`  | El contacto escribe primero en una conversación, antes de cualquier mensaje de la empresa.                                                                     |
-| `conversation` | `message_received`        | Llega cualquier mensaje del contacto.                                                                                                                          |
-| `conversation` | `message_sent`            | Sale un mensaje de la empresa. Corre en los 15 minutos siguientes, si el contacto no respondió antes.                                                          |
-| `conversation` | `call_received`           | Llega una llamada de WhatsApp. El workflow decide quién contesta.                                                                                              |
-| `conversation` | `team_message_unanswered` | Pasa `inactivity_seconds` sin respuesta del contacto al último mensaje del equipo.                                                                             |
-| `conversation` | `conversation_inactive`   | Pasa `inactivity_seconds` sin mensajes ni reacciones de ninguna de las partes.                                                                                 |
-| `conversation` | `conversation_assigned`   | Una conversación se asigna a un miembro. La asignación que hace el handoff de un agente IA no lo ejecuta.                                                      |
-| `conversation` | `schedule`                | Llega una de las horas de `schedule`. Corre en cada conversación asignada en ese momento a los miembros que nombra su `condition` ([Programado](#programado)). |
-| `scheduled`    | `{ "kind": "daily" }`     | Cada día a una hora, con las citas o cumpleaños de una fuente conectada.                                                                                       |
+| Disparador (`kind`)       | Se ejecuta cuando                                                                                                                                                |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conversation_opened`     | Una conversación empieza, o se reabre con un mensaje del contacto.                                                                                               |
+| `first_message_received`  | El contacto escribe primero en una conversación, antes de cualquier mensaje de la empresa.                                                                       |
+| `message_received`        | Llega cualquier mensaje del contacto.                                                                                                                            |
+| `message_sent`            | Sale un mensaje de la empresa. Corre en los 15 minutos siguientes, si el contacto no respondió antes.                                                            |
+| `call_received`           | Llega una llamada de WhatsApp. El workflow decide quién contesta.                                                                                                |
+| `team_message_unanswered` | Pasa `config.inactivity_seconds` sin respuesta del contacto al último mensaje del equipo.                                                                        |
+| `conversation_inactive`   | Pasa `config.inactivity_seconds` sin mensajes ni reacciones de ninguna de las partes.                                                                            |
+| `conversation_assigned`   | Una conversación se asigna a un miembro. La asignación que hace el handoff de un agente IA no lo ejecuta.                                                        |
+| `schedule`                | Llega una de las horas de `config.times` (ya sea en conversaciones que cumplan `condition` o para destinatarios de una fuente conectada en `config.recipients`). |
 
-`inactivity_seconds` va de 60 a 31536000 segundos. Es obligatorio en `team_message_unanswered` y `conversation_inactive`, y solo ellos lo admiten.
+`inactivity_seconds` va de 60 a 31536000 segundos. Es obligatorio en `config` para `team_message_unanswered` y `conversation_inactive`.
 
-La API crea y edita workflows de conversación. Los workflows programados se crean en Ricky; la API los lee, les cambia el nombre, los activa, los pausa y los elimina, define su archivo de encabezado, y previsualiza y revisa los recordatorios de citas y los estados de cita de su fuente ([más abajo](#workflows-programados)).
-
-Un workflow de conversación puede contener un paso de plantilla de WhatsApp (`send_whatsapp_template`), y `POST /workflows` y `PATCH /workflows/{workflow_id}` lo crean y lo reemplazan. Sus `parameters` toman `customer_first_name` o un `{ "text": … }` fijo. Las rutas de lectura devuelven la plantilla y `has_header_image`, nunca dónde está guardado el archivo. Para conservar la imagen de encabezado de un paso al reemplazar la definición, envía `has_header_image: true` en el paso con el mismo `id`; una definición que leíste vuelve sin cambios. Para usar otro archivo, súbelo con `POST /workflow-header-files` (`url` y, si quieres, `file_name`): Ricky lo descarga como con los [archivos que envías](./sending-messages.md) y acepta una imagen JPEG o PNG de hasta 5 MB, un video MP4 o 3GP de hasta 16 MB o un documento PDF u Office de hasta 100 MB, los límites de WhatsApp. Los primeros bytes del archivo deben ser de ese tipo, porque WhatsApp rechaza un archivo cuyo contenido no corresponde a su tipo; si no, la respuesta es `400 invalid_input` con `param: "url"` y no se guarda nada. La respuesta (`201`) trae `attachment_id`, `file_name`, `mime_type` y `size`; envía esos cuatro campos como `header_media` del paso. También sirve el `attachment_id` que muestra una versión del workflow (`GET /workflows/{workflow_id}/versions/{version_id}`). El tipo y el tamaño son los que Ricky guardó: una solicitud que dice otros recibe `400 invalid_input` con `param: "header_media"`, y la plantilla debe tener un encabezado del mismo tipo para publicar. Subir un archivo no cambia ningún workflow y exige `workflows:write`. Una solicitud nunca envía una ruta de almacenamiento.
+Un workflow puede contener un paso de plantilla de WhatsApp (`send_whatsapp_template`), y `POST /workflows` y `PATCH /workflows/{workflow_id}` lo crean y lo reemplazan. Las rutas de lectura devuelven la plantilla y `header_media` (`attachment_id`, `file_name`, `mime_type`, `size`), nunca dónde está guardado el archivo, así que una definición que leíste vuelve sin cambios. Para subir un archivo de encabezado nuevo, llama a `POST /workflow-header-files` (`url` y, si quieres, `file_name`): Ricky lo descarga como con los [archivos que envías](./sending-messages.md) y acepta una imagen JPEG o PNG de hasta 5 MB, un video MP4 o 3GP de hasta 16 MB o un documento PDF u Office de hasta 100 MB, los límites de WhatsApp. Los primeros bytes del archivo deben ser de ese tipo, porque WhatsApp rechaza un archivo cuyo contenido no corresponde a su tipo; si no, la respuesta es `400 invalid_input` con `param: "url"` y no se guarda nada. La respuesta (`201`) trae `attachment_id`, `file_name`, `mime_type` y `size`; envía esos cuatro campos como `header_media` del paso. El tipo y el tamaño son los que Ricky guardó: una solicitud que dice otros recibe `400 invalid_input` con `param: "header_media"`, y la plantilla debe tener un encabezado del mismo tipo para publicar. Subir un archivo no cambia ningún workflow y exige `workflows:write`. Una solicitud nunca envía una ruta de almacenamiento.
 
 ## Condiciones
 
@@ -78,7 +76,8 @@ curl https://getricky.ai/api/v1/workflows \
   -d '{
     "name": "Bienvenida y reparto",
     "definition": {
-      "trigger": "conversation_opened",
+      "format": 2,
+      "triggers": [{ "kind": "conversation_opened", "config": {} }],
       "condition": {
         "kind": "all",
         "conditions": [

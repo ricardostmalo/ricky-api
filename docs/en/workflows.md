@@ -12,30 +12,28 @@ The key needs the `workflows:read` scope to read and `workflows:write` to change
 
 Ricky starts every execution from an event. There is no operation to start a workflow from your system.
 
-A conversation workflow has three parts:
+A format-2 workflow definition has four parts:
 
-* `trigger`: the event that starts it.
+* `format`: always `2`.
+* `triggers`: one or more events that start it, each with `{ "kind": "…", "config": {} }`.
 * `condition`: the yes-or-no question that decides whether that occurrence of the event runs it ([Conditions](#conditions)). With `null`, it runs on every occurrence and on every channel, including channels you connect later.
 * `flow`: the steps it follows ([Steps](#steps)).
 
-| Type           | `trigger`                 | Runs when                                                                                                                                          |
-| -------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `conversation` | `conversation_opened`     | A conversation starts, or reopens with a message from the contact.                                                                                 |
-| `conversation` | `first_message_received`  | The contact writes first in a conversation, before any message from the business.                                                                  |
-| `conversation` | `message_received`        | Any message from the contact arrives.                                                                                                              |
-| `conversation` | `message_sent`            | A message from the business goes out. It runs within 15 minutes, unless the contact replied first.                                                 |
-| `conversation` | `call_received`           | A WhatsApp call comes in. The workflow decides who answers.                                                                                        |
-| `conversation` | `team_message_unanswered` | `inactivity_seconds` passes without a reply from the contact to the last team message.                                                             |
-| `conversation` | `conversation_inactive`   | `inactivity_seconds` passes without messages or reactions from either side.                                                                        |
-| `conversation` | `conversation_assigned`   | A conversation is assigned to a member. The assignment an AI agent's handoff makes does not run it.                                                |
-| `conversation` | `schedule`                | One of the times in `schedule` arrives. It runs on each conversation assigned then to the members its `condition` names ([Scheduled](#scheduled)). |
-| `scheduled`    | `{ "kind": "daily" }`     | Every day at a set time, with the appointments or birthdays of a connected source.                                                                 |
+| Trigger `kind`            | Runs when                                                                                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conversation_opened`     | A conversation starts, or reopens with a message from the contact.                                                                                          |
+| `first_message_received`  | The contact writes first in a conversation, before any message from the business.                                                                           |
+| `message_received`        | Any message from the contact arrives.                                                                                                                       |
+| `message_sent`            | A message from the business goes out. It runs within 15 minutes, unless the contact replied first.                                                          |
+| `call_received`           | A WhatsApp call comes in. The workflow decides who answers.                                                                                                 |
+| `team_message_unanswered` | `config.inactivity_seconds` passes without a reply from the contact to the last team message.                                                               |
+| `conversation_inactive`   | `config.inactivity_seconds` passes without messages or reactions from either side.                                                                          |
+| `conversation_assigned`   | A conversation is assigned to a member. The assignment an AI agent's handoff makes does not run it.                                                         |
+| `schedule`                | One of the times in `config.times` arrives (either for conversations matching `condition`, or for recipients of a connected source in `config.recipients`). |
 
-`inactivity_seconds` goes from 60 to 31536000 seconds. It is required on `team_message_unanswered` and `conversation_inactive`, and only they take it.
+`inactivity_seconds` goes from 60 to 31536000 seconds. It is required in `config` on `team_message_unanswered` and `conversation_inactive`.
 
-The API creates and edits conversation workflows. Scheduled workflows are created in Ricky; the API reads, renames, activates, pauses and deletes them, sets their header file, and previews and reviews appointment reminders and the appointment states of their source ([below](#scheduled-workflows)).
-
-A conversation workflow can contain a WhatsApp template step (`send_whatsapp_template`), and `POST /workflows` and `PATCH /workflows/{workflow_id}` create and replace it. Its `parameters` take `customer_first_name` or a fixed `{ "text": … }`. The read endpoints return the template and `has_header_image`, never where the file is stored. To keep the header image of a step when replacing a definition, send `has_header_image: true` on the step with the same `id`; a definition you read goes back unchanged. To use another file, upload it with `POST /workflow-header-files` (`url` and, optionally, `file_name`): Ricky downloads it as it does for [files you send](./sending-messages.md) and accepts a JPEG or PNG image up to 5 MB, an MP4 or 3GP video up to 16 MB, or a PDF or Office document up to 100 MB, WhatsApp's limits. The file's first bytes must be of that type, because WhatsApp refuses a file whose content does not match its type; otherwise the answer is `400 invalid_input` with `param: "url"` and nothing is stored. The answer (`201`) carries `attachment_id`, `file_name`, `mime_type` and `size`; send those four fields as the step's `header_media`. The `attachment_id` a workflow version shows (`GET /workflows/{workflow_id}/versions/{version_id}`) works too. The type and size are the ones Ricky stored: a request that claims others gets `400 invalid_input` with `param: "header_media"`, and the template must have a header of the same kind to publish. Uploading a file changes no workflow and requires `workflows:write`. A request never sends a storage path.
+A workflow can contain a WhatsApp template step (`send_whatsapp_template`), and `POST /workflows` and `PATCH /workflows/{workflow_id}` create and replace it. The read endpoints return the template and `header_media` (`attachment_id`, `file_name`, `mime_type`, `size`), never where the file is stored, so a definition you read goes back unchanged. To upload a new header file, call `POST /workflow-header-files` (`url` and, optionally, `file_name`): Ricky downloads it as it does for [files you send](./sending-messages.md) and accepts a JPEG or PNG image up to 5 MB, an MP4 or 3GP video up to 16 MB, or a PDF or Office document up to 100 MB, WhatsApp's limits. The file's first bytes must be of that type, because WhatsApp refuses a file whose content does not match its type; otherwise the answer is `400 invalid_input` with `param: "url"` and nothing is stored. The answer (`201`) carries `attachment_id`, `file_name`, `mime_type` and `size`; send those four fields as the step's `header_media`. The type and size are the ones Ricky stored: a request that claims others gets `400 invalid_input` with `param: "header_media"`, and the template must have a header of the same kind to publish. Uploading a file changes no workflow and requires `workflows:write`. A request never sends a storage path.
 
 ## Conditions
 
@@ -78,7 +76,8 @@ curl https://getricky.ai/api/v1/workflows \
   -d '{
     "name": "Welcome and routing",
     "definition": {
-      "trigger": "conversation_opened",
+      "format": 2,
+      "triggers": [{ "kind": "conversation_opened", "config": {} }],
       "condition": {
         "kind": "all",
         "conditions": [

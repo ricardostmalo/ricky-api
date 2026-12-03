@@ -22993,6 +22993,35 @@
               ]
             ]
           },
+          "knowledge_access": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "selected"
+                ],
+                "description": "Whether the agent may use every ready file (`all`) or only `file_ids` (`selected`)."
+              },
+              "file_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Ready knowledge file IDs allowed when `scope` is `selected`; empty when `all`.",
+                "examples": [
+                  []
+                ]
+              }
+            },
+            "required": [
+              "scope",
+              "file_ids"
+            ],
+            "description": "Which knowledge files this agent may consult or send."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -23036,6 +23065,7 @@
           "voice",
           "capabilities",
           "handoff_user_ids",
+          "knowledge_access",
           "created_at",
           "updated_at",
           "archived_at"
@@ -25457,7 +25487,8 @@
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
               "image/jpeg",
-              "image/png"
+              "image/png",
+              "text/plain"
             ],
             "description": "File type."
           },
@@ -25486,6 +25517,19 @@
           "send_enabled": {
             "type": "boolean",
             "description": "Agents may send the file itself to customers."
+          },
+          "agent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Active agent IDs that can currently consult or send this file. Configure on each agent.",
+            "examples": [
+              [
+                "7e8f9a0b-1c2d-4e3f-a4b5-c6d7e8f9a0b1"
+              ]
+            ]
           },
           "page_count": {
             "anyOf": [
@@ -25552,6 +25596,7 @@
           "status",
           "consult_enabled",
           "send_enabled",
+          "agent_ids",
           "page_count",
           "extraction_error",
           "download_url",
@@ -31113,6 +31158,26 @@
               "2026-10-14T15:30:00.000Z"
             ]
           },
+          "new_display_name": {
+            "description": "New display name requested from Meta.",
+            "examples": [
+              "Acme"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "new_name_status": {
+            "description": "Review status of the requested name.",
+            "examples": [
+              "pending_review"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name_status": {
             "description": "Review status of the display name at Meta, in lowercase: for example `approved`, `pending_review` or `declined`.",
             "examples": [
@@ -31228,6 +31293,8 @@
           "calls_enabled",
           "connected_at",
           "last_synced_at",
+          "new_display_name",
+          "new_name_status",
           "name_status",
           "business_profile"
         ],
@@ -37066,6 +37133,33 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "knowledge_access": {
+            "description": "Replaces which knowledge files this agent may consult or send.",
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "selected"
+                ],
+                "description": "`all` for every ready file of the organization, or `selected` for only `file_ids`."
+              },
+              "file_ids": {
+                "description": "Complete list of ready knowledge file IDs when `scope` is `selected`; omit or send `[]` for `all`.",
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "scope"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -37141,6 +37235,33 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "knowledge_access": {
+            "description": "Replaces which knowledge files this agent may consult or send.",
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "selected"
+                ],
+                "description": "`all` for every ready file of the organization, or `selected` for only `file_ids`."
+              },
+              "file_ids": {
+                "description": "Complete list of ready knowledge file IDs when `scope` is `selected`; omit or send `[]` for `all`.",
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "scope"
+            ],
+            "additionalProperties": false
           }
         },
         "additionalProperties": false,
@@ -38421,9 +38542,10 @@
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
               "image/jpeg",
-              "image/png"
+              "image/png",
+              "text/plain"
             ],
-            "description": "File type: PDF, Word or Excel up to 100 MB; JPEG or PNG up to 5 MB."
+            "description": "File type: PDF, Word, Excel or plain text up to 100 MB; JPEG or PNG up to 5 MB. Send `.txt` and `.md` files as `text/plain`."
           },
           "size_bytes": {
             "type": "integer",

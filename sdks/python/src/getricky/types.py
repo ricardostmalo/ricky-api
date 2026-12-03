@@ -1081,6 +1081,21 @@ class MetaAdsInsight(TypedDict):
     """
 
 
+class AgentKnowledgeAccess(TypedDict):
+    """
+    Which knowledge files this agent may consult or send.
+    """
+
+    scope: Literal["all", "selected"]
+    """
+    Whether the agent may use every ready file (`all`) or only `file_ids` (`selected`).
+    """
+    file_ids: List[str]
+    """
+    Ready knowledge file IDs allowed when `scope` is `selected`; empty when `all`.
+    """
+
+
 class Agent(TypedDict):
     """
     An AI agent that answers conversations alongside the team.
@@ -1113,6 +1128,10 @@ class Agent(TypedDict):
     handoff_user_ids: List[str]
     """
     Members who receive the conversation when the agent hands it to a person.
+    """
+    knowledge_access: AgentKnowledgeAccess
+    """
+    Which knowledge files this agent may consult or send.
     """
     created_at: str
     """
@@ -2043,7 +2062,7 @@ class KnowledgeFile(TypedDict):
     """
     Original file name.
     """
-    mime_type: Literal["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "image/jpeg", "image/png"]
+    mime_type: Literal["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "image/jpeg", "image/png", "text/plain"]
     """
     File type.
     """
@@ -2062,6 +2081,10 @@ class KnowledgeFile(TypedDict):
     send_enabled: bool
     """
     Agents may send the file itself to customers.
+    """
+    agent_ids: List[str]
+    """
+    Active agent IDs that can currently consult or send this file. Configure on each agent.
     """
     page_count: Optional[int]
     """
@@ -4186,6 +4209,14 @@ class WhatsAppNumber(TypedDict):
     """
     When Ricky last read its details from Meta.
     """
+    new_display_name: Optional[str]
+    """
+    New display name requested from Meta.
+    """
+    new_name_status: Optional[str]
+    """
+    Review status of the requested name.
+    """
     name_status: Optional[str]
     """
     Review status of the display name at Meta, in lowercase: for example `approved`, `pending_review` or `declined`.
@@ -5609,6 +5640,21 @@ class RotateWebhookSecret(TypedDict, closed=True):
 CreateAgentCapability: TypeAlias = str
 
 
+class CreateAgentKnowledgeAccess(TypedDict, closed=True):
+    """
+    Replaces which knowledge files this agent may consult or send.
+    """
+
+    scope: Literal["all", "selected"]
+    """
+    `all` for every ready file of the organization, or `selected` for only `file_ids`.
+    """
+    file_ids: NotRequired[List[str]]
+    """
+    Complete list of ready knowledge file IDs when `scope` is `selected`; omit or send `[]` for `all`.
+    """
+
+
 class CreateAgent(TypedDict, closed=True):
     """
     Only `name` is required; it does not connect the agent to any channel.
@@ -5638,9 +5684,28 @@ class CreateAgent(TypedDict, closed=True):
     """
     The complete set of members who receive handed-off conversations. Required with `ricky.handoff.request`.
     """
+    knowledge_access: NotRequired[CreateAgentKnowledgeAccess]
+    """
+    Replaces which knowledge files this agent may consult or send.
+    """
 
 
 UpdateAgentCapability: TypeAlias = str
+
+
+class UpdateAgentKnowledgeAccess(TypedDict, closed=True):
+    """
+    Replaces which knowledge files this agent may consult or send.
+    """
+
+    scope: Literal["all", "selected"]
+    """
+    `all` for every ready file of the organization, or `selected` for only `file_ids`.
+    """
+    file_ids: NotRequired[List[str]]
+    """
+    Complete list of ready knowledge file IDs when `scope` is `selected`; omit or send `[]` for `all`.
+    """
 
 
 class UpdateAgent(TypedDict, closed=True):
@@ -5671,6 +5736,10 @@ class UpdateAgent(TypedDict, closed=True):
     handoff_user_ids: NotRequired[List[str]]
     """
     The complete set of members who receive handed-off conversations. Required with `ricky.handoff.request`.
+    """
+    knowledge_access: NotRequired[UpdateAgentKnowledgeAccess]
+    """
+    Replaces which knowledge files this agent may consult or send.
     """
 
 
@@ -6198,9 +6267,9 @@ class CreateKnowledgeFile(TypedDict, closed=True):
     """
     File name, with its extension.
     """
-    mime_type: Literal["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "image/jpeg", "image/png"]
+    mime_type: Literal["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "image/jpeg", "image/png", "text/plain"]
     """
-    File type: PDF, Word or Excel up to 100 MB; JPEG or PNG up to 5 MB.
+    File type: PDF, Word, Excel or plain text up to 100 MB; JPEG or PNG up to 5 MB. Send `.txt` and `.md` files as `text/plain`.
     """
     size_bytes: int
     """

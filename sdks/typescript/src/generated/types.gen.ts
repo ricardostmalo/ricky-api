@@ -1015,6 +1015,19 @@ export type Agent = {
      */
     handoff_user_ids: Array<string>;
     /**
+     * Which knowledge files this agent may consult or send.
+     */
+    knowledge_access: {
+        /**
+         * Whether the agent may use every ready file (`all`) or only `file_ids` (`selected`).
+         */
+        scope: 'all' | 'selected';
+        /**
+         * Ready knowledge file IDs allowed when `scope` is `selected`; empty when `all`.
+         */
+        file_ids: Array<string>;
+    };
+    /**
      * When it was created.
      */
     created_at: string;
@@ -1892,7 +1905,7 @@ export type KnowledgeFile = {
     /**
      * File type.
      */
-    mime_type: 'application/pdf' | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'image/jpeg' | 'image/png';
+    mime_type: 'application/pdf' | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'image/jpeg' | 'image/png' | 'text/plain';
     /**
      * Size in bytes.
      */
@@ -1909,6 +1922,10 @@ export type KnowledgeFile = {
      * Agents may send the file itself to customers.
      */
     send_enabled: boolean;
+    /**
+     * Active agent IDs that can currently consult or send this file. Configure on each agent.
+     */
+    agent_ids: Array<string>;
     /**
      * Pages of a PDF; null otherwise.
      */
@@ -3806,6 +3823,14 @@ export type WhatsAppNumber = {
      */
     last_synced_at: string | null;
     /**
+     * New display name requested from Meta.
+     */
+    new_display_name: string | null;
+    /**
+     * Review status of the requested name.
+     */
+    new_name_status: string | null;
+    /**
      * Review status of the display name at Meta, in lowercase: for example `approved`, `pending_review` or `declined`.
      */
     name_status: string | null;
@@ -5128,6 +5153,19 @@ export type CreateAgent = {
      * The complete set of members who receive handed-off conversations. Required with `ricky.handoff.request`.
      */
     handoff_user_ids?: Array<string>;
+    /**
+     * Replaces which knowledge files this agent may consult or send.
+     */
+    knowledge_access?: {
+        /**
+         * `all` for every ready file of the organization, or `selected` for only `file_ids`.
+         */
+        scope: 'all' | 'selected';
+        /**
+         * Complete list of ready knowledge file IDs when `scope` is `selected`; omit or send `[]` for `all`.
+         */
+        file_ids?: Array<string>;
+    };
 };
 
 /**
@@ -5158,6 +5196,19 @@ export type UpdateAgent = {
      * The complete set of members who receive handed-off conversations. Required with `ricky.handoff.request`.
      */
     handoff_user_ids?: Array<string>;
+    /**
+     * Replaces which knowledge files this agent may consult or send.
+     */
+    knowledge_access?: {
+        /**
+         * `all` for every ready file of the organization, or `selected` for only `file_ids`.
+         */
+        scope: 'all' | 'selected';
+        /**
+         * Complete list of ready knowledge file IDs when `scope` is `selected`; omit or send `[]` for `all`.
+         */
+        file_ids?: Array<string>;
+    };
 };
 
 export type AssignConversationAgent = {
@@ -5609,9 +5660,9 @@ export type CreateKnowledgeFile = {
      */
     filename: string;
     /**
-     * File type: PDF, Word or Excel up to 100 MB; JPEG or PNG up to 5 MB.
+     * File type: PDF, Word, Excel or plain text up to 100 MB; JPEG or PNG up to 5 MB. Send `.txt` and `.md` files as `text/plain`.
      */
-    mime_type: 'application/pdf' | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'image/jpeg' | 'image/png';
+    mime_type: 'application/pdf' | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'image/jpeg' | 'image/png' | 'text/plain';
     /**
      * Exact size of the file you will upload.
      */
